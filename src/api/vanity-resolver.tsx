@@ -1,27 +1,38 @@
 "use server"
 
 interface SteamApiIdResponse {
-    response: {
-        steamid?: string;
-        success: number;
-        message?: string;
-    };
+  response: {
+    steamid?: string;
+    success: number;  // 1 = found, 42 = not found, 0 = error
+    message?: string;
+  };
 }
 
-export const getUserIdFromVanity = async (vanity: string): Promise<{ ok: boolean, id?: string, message?: string }> => {
-    const key = process.env.STEAM_KEY;
-    const url = `https://api.steampowered.com/ISteamUser/ResolveVanityURL/v0001/?key=${key}&vanityurl=${vanity}`;
+const customResponse = (success: number, message: string): SteamApiIdResponse => ({
+  response: { success, message },
+});
 
-    try {
-        const response = await fetch(url);
-        const data: SteamApiIdResponse = await response.json();
+// Attempts to resolve user id from given user vanity by contacting steam api.
+// Success codes: 1 for ok, 42 for not found
+export const getUserIdFromVanity = async (vanity: string): Promise<SteamApiIdResponse> => {
+  const key = process.env.STEAM_KEY;
+  const url = `https://api.steampowered.com/ISteamUser/ResolveVanityURL/v0001/?key=${key}&vanityurl=${vanity}`;
 
-        if (data.response.success === 1) {
-            return {ok: true, id: data.response.steamid};
-        }
-        return {ok: false, message: data.response.message + " (when resolving id from vanity)"};
+  try {
+    const res = await fetch(url);
 
-    } catch (e) {
-        return {ok: false, message: "Failed to fetch user id from Vanity"};
+    if (!res.ok) {
+      return customResponse(0, `Steam API returned HTTP ${res.status}`);
     }
+
+    const { response } = (await res.json()) as SteamApiIdResponse;
+
+    if (response.success === 42) {
+      return customResponse(42, "No match found for this vanity name.");
+    }
+
+    return { response };
+  } catch (err) {
+    return customResponse(0, "Network error");
+  }
 }

@@ -1,58 +1,51 @@
-"use client"
+"use client";
 
 import "./id-input.css";
-import {useUserIdContext} from "@/hooks/userId";
-import {Dispatch, FormEvent, SetStateAction, useRef, useState} from "react";
-import {getUserIdFromVanity} from "@/api/vanity-resolver";
-import {getExtraUserInfo} from "@/api/extra-user-info-fetcher";
-import {isSteamId} from "@/evaluator";
+import { FormEvent, useState } from "react";
+import { getUserIdFromVanity } from "@/api/vanity-resolver";
+import { isSteamId } from "@/evaluator";
 import GenericIdInput from "@/components/id-input/generic-id-input";
 
-
-const resolveUserId = async (vanity: string, setMessage: Dispatch<SetStateAction<string>>) => {
-    if (isSteamId(vanity)) {
-        return vanity;
-    }
-    const response = await getUserIdFromVanity(vanity);
-    if (!response.ok) {
-        setMessage(response.message ? response.message : "Error while resolving user id.");
-    }
-    return response.id;
+// Takes raw input from user, which is either potentially valid steam id right away,
+// valid vanity which can be resolved into id, or something entirely non-valid.
+// Function returns either valid id or null for the id, and potential status message for failures..
+async function resolveUserId(rawInput: string): Promise<{ id: string | null, message?: string }> {
+  if (isSteamId(rawInput)) {
+    return { id: rawInput };
+  }
+  const { response } = await getUserIdFromVanity(rawInput);
+  return { id: response.steamid || null, message: response.message };
 }
 
+// Component that lets the user enter their id or vanity,
+// resolves it, and if successful, redirects user to their stats
 export default function UserIdInput() {
-    const {setUser} = useUserIdContext();
-    const [message, setMessage] = useState<string>("");
-    const inputRef = useRef<HTMLInputElement>(null);
+  const [message, setMessage] = useState("");
+  const [inputValue, setInputValue] = useState("");
 
-    const handleInputSubmit = async (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setMessage("");
+  const handleInputSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setMessage("");
 
-        const inputValue = inputRef.current?.value;
-        if (!inputValue) {
-            return;
-        }
+    if (!inputValue.trim()) return;
 
-        const id = await resolveUserId(inputValue, setMessage);
-        if (!id) {
-            setUser(null);
-            return;
-        }
+    const { id, message } = await resolveUserId(inputValue.trim());
+    if (message) {
+      setMessage(message);
+    }
+    if (!id) return;
+    console.log(id);
+  };
 
-        const vanity = isSteamId(inputValue) ? undefined : inputValue;
-        const {username, picture} = await getExtraUserInfo(id);
-        setUser({id, vanity, username, picture});
-    };
-
-    return (
-        <GenericIdInput label={"Your SteamID or vanity:"}
-                        placeholder={"Your SteamID or vanity goes here"}
-                        error={message}
-                        toBeRendered={true}
-                        inputRef={inputRef}
-                        handleSubmit={handleInputSubmit}
-        />
-    );
+  return (
+    <GenericIdInput
+      label="Your SteamID or vanity:"
+      placeholder="Your SteamID or vanity goes here"
+      error={message}
+      toBeRendered={true}
+      value={inputValue}
+      onChange={(e) => setInputValue(e.target.value)}
+      handleSubmit={handleInputSubmit}
+    />
+  );
 }
