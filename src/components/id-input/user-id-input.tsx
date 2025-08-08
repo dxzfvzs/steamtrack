@@ -5,6 +5,8 @@ import { FormEvent, useState } from "react";
 import { getUserIdFromVanity } from "@/api/vanity-resolver";
 import { isSteamId } from "@/evaluator";
 import GenericIdInput from "@/components/id-input/generic-id-input";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/contexts/ToastContext";
 
 // Takes raw input from user, which is either potentially valid steam id right away,
 // valid vanity which can be resolved into id, or something entirely non-valid.
@@ -20,29 +22,28 @@ async function resolveUserId(rawInput: string): Promise<{ id: string | null, mes
 // Component that lets the user enter their id or vanity,
 // resolves it, and if successful, redirects user to their stats
 export default function UserIdInput() {
-  const [message, setMessage] = useState("");
+  const showToast = useToast();
   const [inputValue, setInputValue] = useState("");
+  const router = useRouter();
 
   const handleInputSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setMessage("");
+    e.stopPropagation();
 
     if (!inputValue.trim()) return;
 
     const { id, message } = await resolveUserId(inputValue.trim());
     if (message) {
-      setMessage(message);
+      showToast(message, "error");
     }
     if (!id) return;
-    console.log(id);
+    router.push(`/${id}`);
   };
 
   return (
     <GenericIdInput
       label="Your SteamID or vanity:"
       placeholder="Your SteamID or vanity goes here"
-      error={message}
-      toBeRendered={true}
       value={inputValue}
       onChange={(e) => setInputValue(e.target.value)}
       handleSubmit={handleInputSubmit}

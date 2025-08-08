@@ -2,6 +2,7 @@ import "./globals.css";
 import "/public/themes/default.css";
 import Header from "@/components/header/header";
 import { ReactNode } from "react";
+import { ToastProvider } from "@/contexts/ToastContext";
 
 export default function RootLayout({ children }: Readonly<{
   children: ReactNode;
@@ -17,7 +18,11 @@ export default function RootLayout({ children }: Readonly<{
     <body>
     <main>
       <Header/>
-      <div className="main">{children}</div>
+      <div className="main">
+        <ToastProvider>
+          {children}
+        </ToastProvider>
+      </div>
     </main>
     </body>
 

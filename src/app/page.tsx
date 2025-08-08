@@ -1,17 +1,13 @@
-"use client"
-
 import UserIdInput from "@/components/id-input/user-id-input";
-import UserStatsOverview from "@/components/user-stats/user-stats-overview";
-import { UserIdProvider } from "@/hooks/userId";
 import GameIdInput from "@/components/id-input/game-id-input";
 
-export default function Home() {
+export default function Page() {
   return (
     <>
-      <UserIdInput/>
-
-      {/*<UserStatsOverview/>*/}
-      {/*<GameIdInput/>*/}
+      <div className="id-input-section">
+        <UserIdInput/>
+        <GameIdInput/>
+      </div>
     </>
   );
 }

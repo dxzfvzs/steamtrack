@@ -1,0 +1,57 @@
+.toast-wrapper {
+  position: fixed;
+  bottom: 40px;
+  right: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.toast {
+  padding: 1em;
+  animation: fadeInOut 3s forwards;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(10px);
+  font-weight: bold;
+}
+
+@keyframes fadeInOut {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  10% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  90% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast-success {
+  background-color: var(--primary);
+  color: white;
+}
+
+.toast-error {
+  background-color: var(--accent);
+}
+
+.toast-info {
+  background-color: var(--secondary-highlight);
+  color: white;
+}
