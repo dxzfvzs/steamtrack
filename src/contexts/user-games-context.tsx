@@ -1,23 +1,34 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { getAllUserGames } from "@/api/all-games-fetcher";
 import { getAchievementOfGame } from "@/api/achievement-fetcher";
 import { AchievementData } from "@/types";
 
-export function useUserGames(userId: string) {
+interface UserGamesContextValue {
+  games: AchievementData[];
+  loading: boolean;
+  processed: { progress: number; total: number } | null;
+  userProgress: number;
+  userId: string | null;
+  setUserId: (id: string | null) => void;
+}
+
+const UserGamesContext = createContext<UserGamesContextValue | undefined>(undefined);
+
+export function UserGamesProvider({ children }: { children: ReactNode }) {
+  const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [games, setGames] = useState<AchievementData[]>([]);
-  const [processed, setProcessed] = useState<{ progress: number, total: number } | null>({progress: 0, total: 0});
+  const [processed, setProcessed] = useState<{ progress: number; total: number } | null>({ progress: 0, total: 0 });
   const [userProgress, setUserProgress] = useState(0);
 
   const resetState = () => {
     setGames([]);
     setLoading(false);
-  }
+  };
 
-  // Fetch user games and initialize empty achievement data stats.
-  // Should only cost 2 api calls and run once on mount/id change.
+  // Fetch all user games
   useEffect(() => {
     if (!userId) {
       resetState();
@@ -41,7 +52,7 @@ export function useUserGames(userId: string) {
     void fetchUserGames();
   }, [userId]);
 
-  // Updates global achievement progress of the user once all games data are loaded in.
+  // Update global achievement progress after games get loaded
   useEffect(() => {
     if (!loading && games) {
       let validGames = 0;
@@ -54,28 +65,27 @@ export function useUserGames(userId: string) {
       });
       setUserProgress(Math.round(validGames > 0 ? total / validGames : 0));
     }
-  }, [userId]);
+  }, [loading, games]);
 
-  // Heavy on API calls, one by one adds achievement data to the games object.
+  // Heavy on API calls, fetch achievement for each game.
   useEffect(() => {
     if (!userId || games.length === 0) return;
 
     const fetchAchievements = async () => {
       setLoading(true);
 
-      const gamesWithStats = games.filter(g => g.game.has_community_visible_stats);
+      const gamesWithStats = games.filter((g) => g.game.has_community_visible_stats);
       setProcessed({ progress: 0, total: gamesWithStats.length });
 
       for (const g of gamesWithStats) {
         const achievements = await getAchievementOfGame(userId, g.game.appid);
 
         const total = achievements.length;
-        const achieved = achievements.filter(a => a.achieved).length;
+        const achieved = achievements.filter((a) => a.achieved).length;
         const progress = total > 0 ? (achieved / total) * 100 : 0;
 
-        // Only update achievements inside that game object to avoid replacing entire array
-        setGames(prevGames => {
-          const idx = prevGames.findIndex(game => game.game.appid === g.game.appid);
+        setGames((prevGames) => {
+          const idx = prevGames.findIndex((game) => game.game.appid === g.game.appid);
           if (idx === -1) return prevGames;
 
           const updatedGame = {
@@ -89,7 +99,7 @@ export function useUserGames(userId: string) {
           return newGames;
         });
 
-        setProcessed(prevState => ({
+        setProcessed((prevState) => ({
           progress: (prevState?.progress ?? 0) + 1,
           total: gamesWithStats.length,
         }));
@@ -102,5 +112,17 @@ export function useUserGames(userId: string) {
     void fetchAchievements();
   }, [userId, games.length]);
 
-  return { games, loading, processed, userProgress };
+  return (
+    <UserGamesContext.Provider value={{ games, loading, processed, userProgress, userId, setUserId }}>
+      {children}
+    </UserGamesContext.Provider>
+  );
+}
+
+export function useUserGamesContext() {
+  const context = useContext(UserGamesContext);
+  if (!context) {
+    throw new Error("useUserGamesContext must be used within a UserGamesProvider");
+  }
+  return context;
 }

@@ -4,11 +4,11 @@ import "./user-stats.css";
 import ExtendedStats from "@/components/user-stats/details/extended-stats-caller";
 import ClickableStatCard from "@/components/user-stats/statcards/clickableStatCard";
 import ProgressStatCard from "@/components/user-stats/statcards/progressStatCard";
-import { useUserGames } from "@/hooks/useUserGames";
 import { hasAchievements, hasAtLeastOneAchieved, isCompleted, isInProgress, noProgress } from "@/evaluator";
 import { useState } from "react";
 import { ExtraUserInfo } from "@/api/extra-user-info-fetcher";
 import { ProgressBar } from "@/components/loading/loading";
+import { useUserGamesContext } from "@/contexts/user-games-context";
 
 export enum Tabs {
   USER,
@@ -23,20 +23,18 @@ export enum Tabs {
 }
 
 interface Props {
-  user: ExtraUserInfo;
+  user: ExtraUserInfo,
+  selectedCard: Tabs,
+  setSelectedCard: (selectedCard: Tabs) => void;
 }
 
-export default function UserStatsOverview({ user }: Props) {
-  const [selectedCard, setSelectedCard] = useState(Tabs.USER);
-
+export default function UserStatsOverview({ user, selectedCard, setSelectedCard }: Props) {
+  const { games, loading, processed, userProgress } = useUserGamesContext();
   const { steamid, personaname } = user;
-  const { games, loading, processed, userProgress } = useUserGames(steamid);
 
   return (
     <>
-      {loading && processed && (
-        <ProgressBar processed={processed.progress} total={processed.total}/>
-      )}
+      {loading && processed && <ProgressBar processed={processed.progress} total={processed.total}/>}
 
       <div className="stat-summary-container">
         <ProgressStatCard progress={userProgress} loading={loading}/>
@@ -100,14 +98,9 @@ export default function UserStatsOverview({ user }: Props) {
           cardType={Tabs.ACHIEVEMENTS}
           isLoading={loading}
           cardUseState={{ selectedCard, setSelectedCard }}
-          value={games.reduce(
-            (acc, data) => acc + data.achievementStats.achieved,
-            0
-          )}
+          value={games.reduce((acc, data) => acc + data.achievementStats.achieved, 0)}
         />
       </div>
-
-      <ExtendedStats selectedCard={selectedCard} user={user}/>
     </>
   );
 }

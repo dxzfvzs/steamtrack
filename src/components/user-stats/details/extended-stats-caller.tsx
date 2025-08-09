@@ -4,7 +4,6 @@ import "../user-stats.css";
 import ProfileStats from "@/components/user-stats/details/profile-stats";
 import { Tabs } from "@/components/user-stats/user-stats-overview";
 import GameStats from "@/components/user-stats/details/games";
-import { useUserGames } from "@/hooks/useUserGames";
 import {
   hasAchievements,
   hasAtLeastOneAchieved,
@@ -14,9 +13,10 @@ import {
   noProgress
 } from "@/evaluator";
 import { ExtraUserInfo } from "@/api/extra-user-info-fetcher";
+import { useUserGamesContext } from "@/contexts/user-games-context";
 
 export default function ExtendedStats({ selectedCard, user }: { selectedCard: Tabs, user: ExtraUserInfo }) {
-  const { games } = useUserGames(user.steamid);
+  const { games } = useUserGamesContext();
 
   return (
     <>
