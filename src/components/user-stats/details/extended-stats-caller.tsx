@@ -13,14 +13,15 @@ import {
     isInProgress,
     noProgress
 } from "@/evaluator";
+import { ExtraUserInfo } from "@/api/extra-user-info-fetcher";
 
-export default function ExtendedStats({selectedCard}: { selectedCard: Tabs, }) {
-    const {achievementData} = useUserGames();
+export default function ExtendedStats({selectedCard, user}: { selectedCard: Tabs, user: ExtraUserInfo }) {
+    const {achievementData} = useUserGames(user.steamid);
 
     return (
         <>
-            {selectedCard == Tabs.DEFAULT &&
-                <ProfileStats/>}
+            {selectedCard == Tabs.USER &&
+                <ProfileStats user={user}/>}
 
             {selectedCard == Tabs.ALL_GAMES &&
                 <GameStats data={achievementData}/>}
@@ -44,7 +45,7 @@ export default function ExtendedStats({selectedCard}: { selectedCard: Tabs, }) {
                 <GameStats data={achievementData.filter(game => noProgress(game))}/>}
 
             {selectedCard == Tabs.ACHIEVEMENTS &&
-                <ProfileStats/>}
+                <ProfileStats user={user}/>}
         </>
     )
 }

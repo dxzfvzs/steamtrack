@@ -10,8 +10,8 @@ import { useToast } from "@/contexts/ToastContext";
 
 // Takes raw input from user, which is either potentially valid steam id right away,
 // valid vanity which can be resolved into id, or something entirely non-valid.
-// Function returns either valid id or null for the id, and potential status message for failures..
-async function resolveUserId(rawInput: string): Promise<{ id: string | null, message?: string }> {
+// Function returns either valid id or null for the id, and potential status message for failures.
+async function resolveUserIdFromRaw(rawInput: string): Promise<{ id: string | null, message?: string }> {
   if (isSteamId(rawInput)) {
     return { id: rawInput };
   }
@@ -32,7 +32,7 @@ export default function UserIdInput() {
 
     if (!inputValue.trim()) return;
 
-    const { id, message } = await resolveUserId(inputValue.trim());
+    const { id, message } = await resolveUserIdFromRaw(inputValue.trim());
     if (message) {
       showToast(message, "error");
     }

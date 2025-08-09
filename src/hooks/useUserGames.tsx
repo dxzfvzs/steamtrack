@@ -1,76 +1,106 @@
-import {useEffect, useState} from "react";
-import {getAllUserGames} from "@/api/all-games-fetcher";
-import {getAchievementOfGame} from "@/api/achievement-fetcher";
-import {AchievementData, AchievementStats, Game} from "@/types";
-import {useUserIdContext} from "@/hooks/userId";
+"use client"
 
-export function useUserGames() {
-    const [userGames, setUserGames] = useState<Game[]>([]);
-    const [achievementData, setAchievementData] = useState<AchievementData[]>([]);
-    const [loading, setLoading] = useState<boolean>(true);
-    const [processed, setProcessed] = useState<{ progress: number, total: number } | null>(null);
-    const {user} = useUserIdContext();
+import { useEffect, useState } from "react";
+import { getAllUserGames } from "@/api/all-games-fetcher";
+import { getAchievementOfGame } from "@/api/achievement-fetcher";
+import { AchievementData } from "@/types";
 
-    useEffect(() => {
-        if (!user) {
-            setUserGames([]);
-            return;
+export function useUserGames(userId: string) {
+  const [loading, setLoading] = useState<boolean>(true);
+  const [games, setGames] = useState<AchievementData[]>([]);
+  const [processed, setProcessed] = useState<{ progress: number, total: number } | null>({progress: 0, total: 0});
+  const [userProgress, setUserProgress] = useState(0);
+
+  const resetState = () => {
+    setGames([]);
+    setLoading(false);
+  }
+
+  // Fetch user games and initialize empty achievement data stats.
+  // Should only cost 2 api calls and run once on mount/id change.
+  useEffect(() => {
+    if (!userId) {
+      resetState();
+      return;
+    }
+
+    const fetchUserGames = async () => {
+      setLoading(true);
+      try {
+        const allGameData = await getAllUserGames(userId);
+        const limitEnv = process.env.NEXT_PUBLIC_BATCH_API_CALLS_LIMIT;
+        const limit = limitEnv ? Number(limitEnv) : -1;
+        const data = limit === -1 ? allGameData : allGameData.slice(0, limit);
+
+        setGames(data);
+      } catch {
+        resetState();
+      }
+    };
+
+    void fetchUserGames();
+  }, [userId]);
+
+  // Updates global achievement progress of the user once all games data are loaded in.
+  useEffect(() => {
+    if (!loading && games) {
+      let validGames = 0;
+      let total = 0;
+      games.forEach((game) => {
+        if (game.achievementStats.achieved > 0) {
+          validGames++;
+          total += game.achievementStats.progress;
         }
+      });
+      setUserProgress(Math.round(validGames > 0 ? total / validGames : 0));
+    }
+  }, [userId]);
 
-        const fetchUserGames = async () => {
-            const data = await getAllUserGames(user.id);
-            setUserGames(data.games);
-            setAchievementData(data.games.map(game => {
-                return {
-                    game: game,
-                    achievementStats: {
-                        total: 0,
-                        achieved: 0,
-                        progress: 0,
-                        fullyLoaded: !game.has_community_visible_stats,
-                    },
-                    achievements: [],
-                }
-            }));
-        };
+  // Heavy on API calls, one by one adds achievement data to the games object.
+  useEffect(() => {
+    if (!userId || games.length === 0) return;
 
-        void fetchUserGames();
-    }, [user]);
+    const fetchAchievements = async () => {
+      setLoading(true);
 
-    useEffect(() => {
-        if (!user) {
-            return;
-        }
+      const gamesWithStats = games.filter(g => g.game.has_community_visible_stats);
+      setProcessed({ progress: 0, total: gamesWithStats.length });
 
-        const fetchAchievements = async () => {
-            setLoading(true);
-            const gamesWithStats = userGames.filter((game) => game.has_community_visible_stats);
-            const gamesWithStatsCount = gamesWithStats.length;
+      for (const g of gamesWithStats) {
+        const achievements = await getAchievementOfGame(userId, g.game.appid);
 
-            for (const game of gamesWithStats) {
-                setProcessed(prevState => prevState
-                    ? {progress: prevState.progress + 1, total: gamesWithStatsCount}
-                    : {progress: 1, total: gamesWithStatsCount});
+        const total = achievements.length;
+        const achieved = achievements.filter(a => a.achieved).length;
+        const progress = total > 0 ? (achieved / total) * 100 : 0;
 
-                const achievements = await getAchievementOfGame(user.id, game.appid);
+        // Only update achievements inside that game object to avoid replacing entire array
+        setGames(prevGames => {
+          const idx = prevGames.findIndex(game => game.game.appid === g.game.appid);
+          if (idx === -1) return prevGames;
 
-                const total = achievements.length;
-                const achieved = achievements.filter(a => a.achieved).length;
-                const progress = achieved > 0 ? (achieved / total) * 100 : 0;
-                const achievementStats: AchievementStats = {total, achieved, progress, fullyLoaded: true};
+          const updatedGame = {
+            ...prevGames[idx],
+            achievementStats: { total, achieved, progress, fullyLoaded: true },
+            achievements,
+          };
 
-                setAchievementData((prevData) =>
-                    prevData.map((item) =>
-                        item.game.appid === game.appid ? {achievementStats, game: item.game} : item
-                    )
-                );
-            }
-            setProcessed(null);
-            setLoading(false);
-        };
+          const newGames = [...prevGames];
+          newGames[idx] = updatedGame;
+          return newGames;
+        });
 
-        void fetchAchievements();
-    }, [userGames, user]);
+        setProcessed(prevState => ({
+          progress: (prevState?.progress ?? 0) + 1,
+          total: gamesWithStats.length,
+        }));
+      }
 
-    return {userGames, setUserGames, achievementData, loading, processed};
+      setProcessed(null);
+      setLoading(false);
+    };
+
+    void fetchAchievements();
+  }, [userId, games.length]);
+
+  return { games, loading, processed, userProgress };
 }

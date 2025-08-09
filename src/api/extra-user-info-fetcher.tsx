@@ -1,22 +1,32 @@
 "use server"
 
-interface SteamApiExtraUserInfoResponse {
-    response: {
-        players: {
-            personaname: string;
-            avatarfull: string
-        }[]
-    };
+export interface ExtraUserInfo {
+  steamid: string;
+  communityvisibilitystate: number; // 1 Private, 3 Public
+  profileurl: string; // full link to profile
+  personaname: string; // vanity
+  avatarfull: string;
+  personastate: number; // 0 Offline/Private, 1 Online, 2 Busy, 3 Away, 4 Snooze, 5 looking to trade, 6 looking to play
 }
 
-export const getExtraUserInfo = async (id: string): Promise<{ username?: string, picture?: string }> => {
-    if (!id) return {};
+interface SteamApiExtraUserInfoResponse {
+  response: {
+    players: ExtraUserInfo[];
+  };
+}
 
-    const key = process.env.STEAM_KEY;
-    const url = `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${key}&steamids=${id}`;
+// Fetches all possible info about the user from the steam server
+export const getExtraUserInfo = async (id: string): Promise<ExtraUserInfo | null> => {
+  if (!id) return null;
 
-    const response = await fetch(url);
-    const data: SteamApiExtraUserInfoResponse = await response.json();
-    const player = data.response.players[0];
-    return {username: player.personaname, picture: player.avatarfull};
+  const key = process.env.STEAM_KEY;
+  const url = `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${key}&steamids=${id}`;
+
+  const response = await fetch(url);
+  if (!response.ok) return null;
+
+  const data: SteamApiExtraUserInfoResponse = await response.json();
+
+  if (!data || data.response.players.length == 0) return null;
+  return data.response.players[0];
 }

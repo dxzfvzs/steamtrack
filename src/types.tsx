@@ -14,6 +14,7 @@ export interface AchievementStats {
 export interface AchievementData {
     game: Game,
     achievementStats: AchievementStats,
+    achievements: Achievement[],
 }
 
 export interface Game {
@@ -21,14 +22,7 @@ export interface Game {
     name: string;
     playtime_2weeks: number;
     playtime_forever: number;
-    img_logo_url: string;
     img_icon_url: string;
     has_community_visible_stats: boolean;
-}
-
-export interface User {
-    id: string,
-    vanity?: string,
-    username?: string,
-    picture?: string,
+    borrowed: boolean;
 }
