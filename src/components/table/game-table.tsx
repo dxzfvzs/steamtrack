@@ -38,7 +38,7 @@ export default function GameTable({ data }: GameTableProps) {
   };
 
   if (data.length == 0) {
-    return <>This category has 0 games to show 🥺</>;
+    return <span>This category has 0 games to show 🥺</span>;
   }
 
   return (
