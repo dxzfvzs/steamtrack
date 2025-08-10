@@ -1,32 +1,32 @@
+"use client"
+
 import "./id-input.css";
 import GenericIdInput from "@/components/id-input/generic-id-input";
-import {FormEvent, useRef, useState} from "react";
+import { FormEvent, useState } from "react";
+import { useToast } from "@/contexts/toast-context";
 
 export default function GameIdInput() {
-    const inputRef = useRef<HTMLInputElement>(null);
-    const [message, setMessage] = useState<string>("");
+  const [inputValue, setInputValue] = useState("");
+  const showToast = useToast();
 
-    const handleInputSubmit = async (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setMessage("");
+  const handleInputSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
 
-        const inputValue = inputRef.current?.value;
-        if (!inputValue) {
-            return;
-        }
+    if (!inputValue.trim()) return;
 
-        const ids = inputValue.split(",").map(id => Number(id.trim()));
-        // TODO: add these for achievement query
-    };
+    // TODO: add these for achievement query
+    const ids = inputValue.split(",").map(id => Number(id.trim()));
+    showToast(`Parsed ${ids.length} id(s)`, "success");
+  };
 
-    return (
-        <GenericIdInput label={"Any games missing? Add their IDs here, comma separated."}
-                        placeholder={"10, 100, ..."}
-                        error={message}
-                        toBeRendered={false}
-                        inputRef={inputRef}
-                        handleSubmit={handleInputSubmit}
-        />
-    );
+  return (
+    <GenericIdInput
+      label="Any games missing? Add their IDs here, comma separated."
+      placeholder="10, 100, ..."
+      value={inputValue}
+      onChange={(e) => setInputValue(e.target.value)}
+      handleSubmit={handleInputSubmit}
+    />
+  );
 }

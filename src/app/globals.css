@@ -53,7 +53,7 @@ main {
   display: flex;
   flex-direction: column;
   flex-grow: 1;
-  justify-content: start;
+  justify-content: flex-start;
   justify-items: start;
 }
 
@@ -66,4 +66,12 @@ main {
 
 .bold {
   font-weight: bold;
+}
+
+.lighter {
+  font-weight: lighter;
+}
+
+.clickable:hover {
+  cursor: pointer;
 }

@@ -2,49 +2,58 @@
 
 import "../user-stats.css";
 import ProfileStats from "@/components/user-stats/details/profile-stats";
-import {Tabs} from "@/components/user-stats/user-stats-overview";
+import { Tabs } from "@/components/user-stats/user-stats-overview";
 import GameStats from "@/components/user-stats/details/games";
-import {useUserGames} from "@/hooks/useUserGames";
 import {
-    hasAchievements,
-    hasAtLeastOneAchieved,
-    hasNoAchievements,
-    isCompleted,
-    isInProgress,
-    noProgress
+  hasAchievements,
+  hasAtLeastOneAchieved,
+  hasNoAchievements,
+  isCompleted,
+  isInProgress,
+  noProgress
 } from "@/evaluator";
+import { ExtraUserInfo } from "@/api/extra-user-info-fetcher";
+import { useUserGamesContext } from "@/contexts/user-games-context";
+import AchievementStats from "@/components/user-stats/details/achievement-stats";
 
-export default function ExtendedStats({selectedCard}: { selectedCard: Tabs, }) {
-    const {achievementData} = useUserGames();
+export default function ExtendedStats({ selectedCard, user }: { selectedCard: Tabs, user: ExtraUserInfo }) {
+  const { games } = useUserGamesContext();
 
-    return (
-        <>
-            {selectedCard == Tabs.DEFAULT &&
-                <ProfileStats/>}
+  return (
+    <>
+      {(() => {
+        switch (selectedCard) {
+          case Tabs.USER:
+            return <ProfileStats user={user}/>;
 
-            {selectedCard == Tabs.ALL_GAMES &&
-                <GameStats data={achievementData}/>}
+          case Tabs.ACHIEVEMENTS:
+            return <AchievementStats data={games.filter(hasAchievements)}/>;
 
-            {selectedCard == Tabs.GAMES_WITH_ACHIEVEMENTS &&
-                <GameStats data={achievementData.filter(game => hasAchievements(game))}/>}
+          case Tabs.ALL_GAMES:
+            return <GameStats data={games}/>;
 
-            {selectedCard == Tabs.GAMES_WITHOUT_ACHIEVEMENTS &&
-                <GameStats data={achievementData.filter(game => hasNoAchievements(game))}/>}
+          case Tabs.GAMES_WITH_ACHIEVEMENTS:
+            return <GameStats data={games.filter(hasAchievements)}/>;
 
-            {selectedCard == Tabs.COUNTS_TOWARD_GLOBAL &&
-                <GameStats data={achievementData.filter(game => hasAtLeastOneAchieved(game))}/>}
+          case Tabs.GAMES_WITHOUT_ACHIEVEMENTS:
+            return <GameStats data={games.filter(hasNoAchievements)}/>;
 
-            {selectedCard == Tabs.IN_PROGRESS &&
-                <GameStats data={achievementData.filter(game => isInProgress(game))}/>}
+          case Tabs.COUNTS_TOWARD_GLOBAL:
+            return <GameStats data={games.filter(hasAtLeastOneAchieved)}/>;
 
-            {selectedCard == Tabs.COMPLETED_GAMES &&
-                <GameStats data={achievementData.filter(game => isCompleted(game))}/>}
+          case Tabs.IN_PROGRESS:
+            return <GameStats data={games.filter(isInProgress)}/>;
 
-            {selectedCard == Tabs.NO_PROGRESS &&
-                <GameStats data={achievementData.filter(game => noProgress(game))}/>}
+          case Tabs.COMPLETED_GAMES:
+            return <GameStats data={games.filter(isCompleted)}/>;
 
-            {selectedCard == Tabs.ACHIEVEMENTS &&
-                <ProfileStats/>}
-        </>
-    )
+          case Tabs.NO_PROGRESS:
+            return <GameStats data={games.filter(noProgress)}/>;
+
+          default:
+            return null;
+        }
+      })()}
+    </>
+  )
 }

@@ -1,49 +1,47 @@
 "use client"
 
 import "./detailed-stats.css";
-import {useUserIdContext} from "@/hooks/userId";
+import { ExtraUserInfo } from "@/api/extra-user-info-fetcher";
 
-export default function ProfileStats() {
-    const {user} = useUserIdContext();
-    if (!user) {
-        return <></>;
-    }
-    const {id, vanity, username, picture} = user;
-    const url = `https://steamcommunity.com/profiles/${id}/`;
+export default function ProfileStats({ user }: { user: ExtraUserInfo }) {
+  if (!user) {
+    return <></>;
+  }
 
-    return (
-        <div className="section section--stats round-border ">
-            <div className="generic-stats">
+  const { steamid, communityvisibilitystate, profileurl, personastate, avatarfull, personaname } = user;
+  return (
+    <div className="section section--stats round-border ">
+      <div className="generic-stats">
 
-                <div className="generic-stats__picture">
-                    <img src={picture} alt=""/>
-                </div>
-
-                <div className="generic-stats__account">
-                    {username &&
-                        <div className="info-snippet">
-                            <span className="bold">Username: </span>
-                            <span>{username}</span>
-                        </div>
-                    }
-                    {vanity &&
-                        <div className="info-snippet">
-                            <span className="bold">Vanity: </span>
-                            <span>{vanity}</span>
-                        </div>
-                    }
-
-                    <div className="info-snippet">
-                        <span className="bold">SteamID: </span>
-                        <span>{id}</span>
-                    </div>
-                    <div className="info-snippet">
-                        <span className="bold">Link to profile: </span>
-                        <a className="link" href={url}>{url}</a>
-                    </div>
-                </div>
-
-            </div>
+        <div className="generic-stats__picture">
+          <img src={avatarfull} alt=""/>
         </div>
-    )
+
+        <div className="generic-stats__account">
+          {personaname &&
+              <div className="info-snippet">
+                  <span className="bold">Username: </span>
+                  <span>{personaname}</span>
+              </div>
+          }
+          {personaname &&
+              <div className="info-snippet">
+                  <span className="bold">Vanity: </span>
+                  <span>{personaname}</span>
+              </div>
+          }
+
+          <div className="info-snippet">
+            <span className="bold">SteamID: </span>
+            <span>{steamid}</span>
+          </div>
+          <div className="info-snippet">
+            <span className="bold">Link to profile: </span>
+            <a className="link" href={profileurl}>{profileurl}</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  )
 }

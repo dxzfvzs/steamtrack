@@ -1,52 +1,65 @@
 "use client"
 
 import "./detailed-stats.css";
-import {Achievement, Game} from "@/types";
+import { Achievement, AchievementData, Game } from "@/types";
 
-interface AchievementStatsProps {
-    data: {
-        achievements: Achievement[];
-        game: Game;
-    }[]
-}
-
-export default function AchievementStats({data}: AchievementStatsProps) {
-    return (
-        <div className="section section--stats round-border ">
-            <div className="achievement-stats">
-                {data.map(({achievements, game}, index) => (
-                    <AchievementList achievements={achievements} game={game} index={index} key={index}/>
-                ))}
-            </div>
-        </div>
-    )
+export default function AchievementStats({ data }: { data: AchievementData[] }) {
+  return (
+    <div className="section section--stats round-border ">
+      <div className="achievement-stats">
+        {data.map(({ achievements, game }, index) => (
+          <AchievementList achievements={achievements} game={game} index={index} key={index}/>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 interface AchievementListProps {
-    achievements: Achievement[];
-    game: Game;
-    index: number;
+  achievements: Achievement[];
+  game: Game;
+  index: number;
 }
 
-function AchievementList({achievements, game, index}: AchievementListProps) {
-    if (achievements.length == 0) return <></>;
+function AchievementList({ achievements, game, index }: AchievementListProps) {
+  if (achievements.length == 0) return <></>;
 
-    return (
-        <div key={index} className="all-achievements-container">
-            <div className="interesting">{game.name}</div>
-            <div className="single-achievements-container">
-                {achievements.map((achievement, index) => (
-                    <div key={index} className={`achievement ${achievement.achieved ? "" : "achievement-locked"}`}>
-                        <div
-                            className={`achievement--tick achievement--tick-${achievement.achieved ? "achieved" : "locked"}`}>
-                            {achievement.achieved ? "😊" : "😔"}
-                        </div>
-                        <div className="achievement--description">
-                            <span className="bold">{achievement.name}</span>: {achievement.description}
-                        </div>
-                    </div>
-                ))}
+  const achievedList = achievements
+    .filter(a => a.achieved)
+    .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
+
+  const lockedList = achievements
+    .filter(a => !a.achieved)
+    .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
+
+  return (
+    <div key={index} className="all-achievements-container">
+      <div className="interesting">{game.name}</div>
+
+      <div className="single-achievements-container">
+        {achievedList.map((achievement, index) => (
+          <div key={index} className="achievement">
+            <div className="achievement--tick achievement--tick-achieved"><span>😊</span></div>
+            <div className="achievement--description">
+              <span className="bold">{achievement.name}</span>
+              <span className="lighter">: {achievement.description}</span>
             </div>
-        </div>
-    )
+          </div>
+        ))}
+      </div>
+
+      <div className="single-achievements-container">
+        {lockedList.map((achievement, index) => (
+          <div key={index} className="achievement achievement-locked">
+            <div className="achievement--tick achievement--tick-locked"><span>😔</span></div>
+
+            <div className="achievement--description">
+              <span className="bold">{achievement.name}</span>
+              <span className="lighter">: {achievement.description}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 }

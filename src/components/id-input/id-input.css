@@ -1,6 +1,8 @@
 .id-input-section {
   margin-top: 1em;
   margin-bottom: 3em;
+  display: flex;
+  gap: 0.5em;
 }
 
 .id-input-form {
