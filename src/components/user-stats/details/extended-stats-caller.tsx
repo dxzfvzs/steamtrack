@@ -20,32 +20,37 @@ export default function ExtendedStats({ selectedCard, user }: { selectedCard: Ta
 
   return (
     <>
-      {selectedCard == Tabs.USER &&
-          <ProfileStats user={user}/>}
+      {(() => {
+        switch (selectedCard) {
+          case Tabs.USER:
+          case Tabs.ACHIEVEMENTS:
+            return <ProfileStats user={user}/>;
 
-      {selectedCard == Tabs.ALL_GAMES &&
-          <GameStats data={games}/>}
+          case Tabs.ALL_GAMES:
+            return <GameStats data={games}/>;
 
-      {selectedCard == Tabs.GAMES_WITH_ACHIEVEMENTS &&
-          <GameStats data={games.filter(game => hasAchievements(game))}/>}
+          case Tabs.GAMES_WITH_ACHIEVEMENTS:
+            return <GameStats data={games.filter(hasAchievements)}/>;
 
-      {selectedCard == Tabs.GAMES_WITHOUT_ACHIEVEMENTS &&
-          <GameStats data={games.filter(game => hasNoAchievements(game))}/>}
+          case Tabs.GAMES_WITHOUT_ACHIEVEMENTS:
+            return <GameStats data={games.filter(hasNoAchievements)}/>;
 
-      {selectedCard == Tabs.COUNTS_TOWARD_GLOBAL &&
-          <GameStats data={games.filter(game => hasAtLeastOneAchieved(game))}/>}
+          case Tabs.COUNTS_TOWARD_GLOBAL:
+            return <GameStats data={games.filter(hasAtLeastOneAchieved)}/>;
 
-      {selectedCard == Tabs.IN_PROGRESS &&
-          <GameStats data={games.filter(game => isInProgress(game))}/>}
+          case Tabs.IN_PROGRESS:
+            return <GameStats data={games.filter(isInProgress)}/>;
 
-      {selectedCard == Tabs.COMPLETED_GAMES &&
-          <GameStats data={games.filter(game => isCompleted(game))}/>}
+          case Tabs.COMPLETED_GAMES:
+            return <GameStats data={games.filter(isCompleted)}/>;
 
-      {selectedCard == Tabs.NO_PROGRESS &&
-          <GameStats data={games.filter(game => noProgress(game))}/>}
+          case Tabs.NO_PROGRESS:
+            return <GameStats data={games.filter(noProgress)}/>;
 
-      {selectedCard == Tabs.ACHIEVEMENTS &&
-          <ProfileStats user={user}/>}
+          default:
+            return null;
+        }
+      })()}
     </>
   )
 }
