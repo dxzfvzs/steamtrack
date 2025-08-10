@@ -1,5 +1,7 @@
 "use server"
 
+import { insertUser } from "@/lib/db/user";
+
 export interface ExtraUserInfo {
   steamid: string;
   communityvisibilitystate: number; // 1 Private, 3 Public
@@ -28,5 +30,6 @@ export const getExtraUserInfo = async (id: string): Promise<ExtraUserInfo | null
   const data: SteamApiExtraUserInfoResponse = await response.json();
 
   if (!data || data.response.players.length == 0) return null;
+  insertUser(data.response.players[0].steamid);
   return data.response.players[0];
 }
