@@ -2,18 +2,18 @@
 
 import "./detailed-stats.css";
 import GameTable from "@/components/table/game-table";
-import {AchievementData} from "@/types";
+import { AchievementData } from "@/types";
 
 interface GameStatsProps {
-    data: AchievementData[]
+  data: AchievementData[]
 }
 
-export default function GameStats({data}: GameStatsProps) {
-    return (
-        <div className="section section--stats round-border ">
-            <div className="generic-stats">
-                <GameTable data={data}/>
-            </div>
-        </div>
-    )
+export default function GameStats({ data }: GameStatsProps) {
+  return (
+    <div className="section section--stats round-border ">
+      <div className="generic-stats">
+        <GameTable data={data}/>
+      </div>
+    </div>
+  )
 };

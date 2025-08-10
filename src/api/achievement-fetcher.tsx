@@ -15,7 +15,7 @@ export const getAchievementOfGame = async (id: string, appid: number): Promise<A
   const urlLang = `https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v0001/?appid=${appid}&key=${key}&steamid=${id}&l=eng`;
 
   try {
-    const response = await fetch(url);
+    const response = await fetch(urlLang);
     const data: SteamAPIResponse = await response.json();
 
     if (!data.playerstats || !data.playerstats.achievements) {

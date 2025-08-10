@@ -6,7 +6,7 @@ import { getUserIdFromVanity } from "@/api/vanity-resolver";
 import { isSteamId } from "@/evaluator";
 import GenericIdInput from "@/components/id-input/generic-id-input";
 import { useRouter } from "next/navigation";
-import { useToast } from "@/contexts/ToastContext";
+import { useToast } from "@/contexts/toast-context";
 
 // Takes raw input from user, which is either potentially valid steam id right away,
 // valid vanity which can be resolved into id, or something entirely non-valid.

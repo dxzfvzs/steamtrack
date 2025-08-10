@@ -3,7 +3,7 @@
 import "./id-input.css";
 import GenericIdInput from "@/components/id-input/generic-id-input";
 import { FormEvent, useState } from "react";
-import { useToast } from "@/contexts/ToastContext";
+import { useToast } from "@/contexts/toast-context";
 
 export default function GameIdInput() {
   const [inputValue, setInputValue] = useState("");

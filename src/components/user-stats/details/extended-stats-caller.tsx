@@ -14,6 +14,7 @@ import {
 } from "@/evaluator";
 import { ExtraUserInfo } from "@/api/extra-user-info-fetcher";
 import { useUserGamesContext } from "@/contexts/user-games-context";
+import AchievementStats from "@/components/user-stats/details/achievement-stats";
 
 export default function ExtendedStats({ selectedCard, user }: { selectedCard: Tabs, user: ExtraUserInfo }) {
   const { games } = useUserGamesContext();
@@ -23,8 +24,10 @@ export default function ExtendedStats({ selectedCard, user }: { selectedCard: Ta
       {(() => {
         switch (selectedCard) {
           case Tabs.USER:
-          case Tabs.ACHIEVEMENTS:
             return <ProfileStats user={user}/>;
+
+          case Tabs.ACHIEVEMENTS:
+            return <AchievementStats data={games.filter(hasAchievements)}/>;
 
           case Tabs.ALL_GAMES:
             return <GameStats data={games}/>;
