@@ -17,12 +17,15 @@ export interface AchievementData {
     achievements: Achievement[],
 }
 
-export interface Game {
-    appid: number;
-    name: string;
+export interface Game extends CommonGameData {
     playtime_2weeks: number;
     playtime_forever: number;
+    borrowed: boolean;
+}
+
+export interface CommonGameData {
+    appid: number;
+    name: string;
     img_icon_url: string;
     has_community_visible_stats: boolean;
-    borrowed: boolean;
 }

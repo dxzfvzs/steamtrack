@@ -1,17 +1,20 @@
 "use server"
 
 import { AchievementData } from "@/types";
+import { insertOrUpdateGames } from "@/lib/db/games";
+
+export interface SteamGame {
+  appid: number;
+  name: string;
+  playtime_2weeks: number;
+  playtime_forever: number;
+  img_icon_url: string;
+  has_community_visible_stats: boolean;
+}
 
 interface SteamAPIResponse {
   response: {
-    games: {
-      appid: number;
-      name: string;
-      playtime_2weeks: number;
-      playtime_forever: number;
-      img_icon_url: string;
-      has_community_visible_stats: boolean;
-    }[];
+    games: SteamGame[];
   };
 }
 
@@ -52,6 +55,12 @@ export const getAllUserGames = async (id: string): Promise<AchievementData[]> =>
       achievementStats: initAchievementStats(true),
       achievements: []
     }));
+
+    console.log('Number of games to insert:', ownedGames.length);
+    console.log('Number of games to insert:', borrowedGames.length);
+
+    insertOrUpdateGames(ownedGames);
+    insertOrUpdateGames(borrowedGames, false);
 
     return ownedGamesDecorated.concat(borrowedGamesDecorated);
   } catch (e) {
