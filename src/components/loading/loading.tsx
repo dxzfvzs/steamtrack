@@ -33,10 +33,7 @@ export function ProgressBar({ processed, total }: { processed: number, total: nu
 
   return (
     <div className="loading-bar" style={{ "--progress": progress } as CSSProperties}>
-      {total == 0
-        ? "Initialization..."
-        : `${processed} / ${total}`
-      }
+      {processed} / {total}
     </div>
   );
 }
