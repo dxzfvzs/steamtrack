@@ -4,12 +4,14 @@
   width: 100%;
   box-shadow: var(--primary) 5px 10px 15px var(--primary);
   margin-bottom: 1em;
+  padding: 0 5%;
 }
 
 .header-content {
   padding: 1em 0;
-  width: 90%;
-  margin: 0 auto;
+  margin: auto 0;
+  display: block;
+  width: fit-content;
 }
 
 .motto {

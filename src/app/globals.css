@@ -67,3 +67,7 @@ main {
 .bold {
   font-weight: bold;
 }
+
+.clickable:hover {
+  cursor: pointer;
+}
