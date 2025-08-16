@@ -28,6 +28,16 @@ export function FullPageLoading({ variant, reason }: { variant?: spinnerVariant,
   );
 }
 
+export function FullBoxLoading({ variant }: { variant?: spinnerVariant }) {
+  return (
+    <div className="loading-spinner-full-box">
+      <div className="loading-spinner-box">
+        <LoadingSpinner variant={variant}/>
+      </div>
+    </div>
+  );
+}
+
 export function ProgressBar({ processed, total }: { processed: number, total: number }) {
   const progress = total === 0 ? 0 : (processed / total) * 100;
 

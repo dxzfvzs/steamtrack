@@ -114,3 +114,26 @@ export function syncUserAchievements(data: Achievement[], appid: number, user_id
     markAchievementsAsUpdatedUserGame(appid, user_id);
   })();
 }
+
+// Fetch all achievements for a given user + game
+export async function fetchUserAchievements(appid: number, user_id: string): Promise<Achievement[]> {
+  const rows = db
+    .prepare(`
+      SELECT a.apiname, a.name, a.description,
+             CASE WHEN ua.apiname IS NOT NULL THEN 1 ELSE 0 END AS achieved
+      FROM achievements a
+      LEFT JOIN user_achievements ua
+        ON a.apiname = ua.apiname
+       AND a.appid = ua.appid
+       AND ua.user_id = ?
+      WHERE a.appid = ?
+    `)
+    .all(user_id, appid);
+
+  return rows.map((r: any) => ({
+    apiname: r.apiname,
+    name: r.name,
+    description: r.description,
+    achieved: Boolean(r.achieved),
+  }));
+}
