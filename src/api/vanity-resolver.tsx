@@ -1,5 +1,7 @@
 "use server"
 
+import { logApiCall } from "@/api/globalApiCounter";
+
 interface SteamApiIdResponse {
   response: {
     steamid?: string;
@@ -20,6 +22,7 @@ export const getUserIdFromVanity = async (vanity: string): Promise<SteamApiIdRes
 
   try {
     const res = await fetch(url);
+    logApiCall("getUserIdFromVanity");
 
     if (!res.ok) {
       return customResponse(0, `Steam API returned HTTP ${res.status}`);

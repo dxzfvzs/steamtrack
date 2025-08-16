@@ -27,7 +27,7 @@ export default function ExtendedStats({ selectedCard, user }: { selectedCard: Ta
             return <ProfileStats user={user}/>;
 
           case Tabs.ACHIEVEMENTS:
-            return <AchievementStats data={games.filter(hasAchievements)}/>;
+            return <AchievementStats data={games.filter(hasAchievements)} userid={user.steamid}/>;
 
           case Tabs.ALL_GAMES:
             return <GameStats data={games}/>;

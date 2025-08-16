@@ -50,7 +50,6 @@
   border-radius: var(--border-radius);
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   display: flex;
-  gap: 1em;
   flex-direction: column;
 }
 
@@ -65,11 +64,32 @@
   overflow: hidden;
 }
 
+.summary-achievements {
+  color: var(--subtle);
+  padding: 1em;
+  display: flex;
+  gap: 1em;
+  align-content: space-around;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.achievement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  margin: 0;
+}
+
 .single-achievements-container {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
   gap: 0.3em;
-  margin: 0.5em 1em;
+  margin: 0 1em;
+}
+
+.loading-achievements {
+  height: 2em;
 }
 
 .achievement {
