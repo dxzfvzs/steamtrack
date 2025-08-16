@@ -11,13 +11,11 @@ interface UserGamesContextValue {
   processed: { progress: number; total: number } | null;
   userProgress: number;
   userId: string | null;
-  setUserId: (id: string | null) => void;
 }
 
 const UserGamesContext = createContext<UserGamesContextValue | undefined>(undefined);
 
-export function UserGamesProvider({ children }: { children: ReactNode }) {
-  const [userId, setUserId] = useState<string | null>(null);
+export function UserGamesProvider({ userId, children }: { userId: string; children: ReactNode }) {
   const [loading, setLoading] = useState<boolean>(true);
   const [games, setGames] = useState<AchievementData[]>([]);
   const [processed, setProcessed] = useState<{ progress: number; total: number } | null>({ progress: 0, total: 0 });
@@ -113,7 +111,7 @@ export function UserGamesProvider({ children }: { children: ReactNode }) {
   }, [userId, games.length]);
 
   return (
-    <UserGamesContext.Provider value={{ games, loading, processed, userProgress, userId, setUserId }}>
+    <UserGamesContext.Provider value={{ games, loading, processed, userProgress, userId }}>
       {children}
     </UserGamesContext.Provider>
   );
