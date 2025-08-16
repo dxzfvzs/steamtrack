@@ -17,6 +17,7 @@ export interface Game extends CommonGameData, PersonalGameData {
 }
 
 export interface Achievement {
+  apiname: string;
   achieved: boolean,
   name?: string,
   description?: string,

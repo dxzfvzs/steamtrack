@@ -76,6 +76,14 @@ export function UserGamesProvider({ userId, children }: { userId: string; childr
       setProcessed({ progress: 0, total: gamesWithStats.length });
 
       for (const g of gamesWithStats) {
+        if (g.achievementStats.fullyLoaded) {
+          setProcessed((prevState) => ({
+            progress: (prevState?.progress ?? 0) + 1,
+            total: gamesWithStats.length,
+          }));
+          continue;
+        }
+
         const achievements = await getAchievementOfGame(userId, g.game.appid);
 
         const total = achievements.length;

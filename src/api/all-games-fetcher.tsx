@@ -2,6 +2,7 @@
 
 import { AchievementData, Game } from "@/types";
 import { getAllUserGamesFromDB, insertOrUpdateGames, insertOrUpdateUserGames } from "@/lib/db/games";
+import { logApiCall } from "@/api/globalApiCounter";
 
 interface SteamAPIResponse {
   response: {
@@ -16,6 +17,7 @@ export const getAllUserGames = async (id: string): Promise<AchievementData[]> =>
 
   try {
     const responseOwned = await fetch(urlOwned);
+    logApiCall("getAllUserGames");
     const dataOwned: SteamAPIResponse = await responseOwned.json();
     const ownedGames = dataOwned.response.games || [];
 

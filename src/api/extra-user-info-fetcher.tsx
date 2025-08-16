@@ -1,6 +1,7 @@
 "use server"
 
 import { insertUser } from "@/lib/db/user";
+import { logApiCall } from "@/api/globalApiCounter";
 
 export interface ExtraUserInfo {
   steamid: string;
@@ -25,6 +26,7 @@ export const getExtraUserInfo = async (id: string): Promise<ExtraUserInfo | null
   const url = `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${key}&steamids=${id}`;
 
   const response = await fetch(url);
+  logApiCall("getExtraUserInfo");
   if (!response.ok) return null;
 
   const data: SteamApiExtraUserInfoResponse = await response.json();

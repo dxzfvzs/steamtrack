@@ -17,10 +17,11 @@ CREATE TABLE IF NOT EXISTS games
 -- Achievements that belong to a game
 CREATE TABLE IF NOT EXISTS achievements
 (
-    name        TEXT PRIMARY KEY,
+    apiname     TEXT NOT NULL,
     appid       INTEGER NOT NULL,
-    pretty_name TEXT,
+    name        TEXT,
     description TEXT,
+    PRIMARY KEY (apiname, appid),
     FOREIGN KEY (appid) REFERENCES games (appid) ON DELETE CASCADE
 );
 
@@ -28,7 +29,7 @@ CREATE TABLE IF NOT EXISTS achievements
 CREATE TABLE IF NOT EXISTS user_games
 (
     user_id                   TEXT    NOT NULL,
-    appid                INTEGER NOT NULL,
+    appid                     INTEGER NOT NULL,
     playtime_2weeks           INTEGER NOT NULL DEFAULT 0,
     playtime_forever          INTEGER NOT NULL DEFAULT 0,
     borrowed                  BOOLEAN NOT NULL DEFAULT 0,
@@ -42,9 +43,10 @@ CREATE TABLE IF NOT EXISTS user_games
 -- Per-user achievement status
 CREATE TABLE IF NOT EXISTS user_achievements
 (
-    user_id        TEXT    NOT NULL,
-    achievement_id INTEGER NOT NULL,
-    PRIMARY KEY (user_id, achievement_id),
+    user_id    TEXT NOT NULL,
+    apiname    TEXT NOT NULL,
+    appid      INTEGER NOT NULL,
+    PRIMARY KEY (user_id, apiname, appid),
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
-    FOREIGN KEY (achievement_id) REFERENCES achievements (id) ON DELETE CASCADE
+    FOREIGN KEY (apiname, appid) REFERENCES achievements (apiname, appid) ON DELETE CASCADE
 );
