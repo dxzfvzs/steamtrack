@@ -17,7 +17,9 @@ export default function GameIdInput() {
 
     // TODO: add these for achievement query
     const ids = inputValue.split(",").map(id => Number(id.trim()));
-    showToast(`Parsed ${ids.length} id(s)`, "success");
+    ids.forEach((id, index) => {
+      showToast(`Parsed ${id}`, "success");
+    })
   };
 
   return (
