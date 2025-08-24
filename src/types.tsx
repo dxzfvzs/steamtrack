@@ -8,14 +8,15 @@ export interface PersonalGameData {
 export interface CommonGameData {
   appid: number;
   name: string;
-  img_icon_url: string;
-  has_community_visible_stats: boolean;
+  img_icon_url?: string; // used for fetch like "https://store.akamai.steamstatic.com/images/storepagebackground/app/{appid}?t={url}",
+  has_community_visible_stats?: boolean;
 }
 
 // whole per user game data returned from steam api when fetching all user games
 export interface Game extends CommonGameData, PersonalGameData {
 }
 
+// list of achievements withing a context of a specific game and specific user
 export interface Achievement {
   apiname: string;
   achieved: boolean,

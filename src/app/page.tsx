@@ -1,4 +1,4 @@
-import UserIdInput from "@/components/id-input/user-id-input";
+import UserIdInput from "@/components/input/user-id-input";
 
 export default function Page() {
   return (

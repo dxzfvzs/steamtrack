@@ -1,7 +1,7 @@
 "use server"
 
 import { Achievement } from "@/types";
-import { insertOrUpdateAchievements, syncUserAchievements } from "@/lib/db/achievements";
+import { updateAchievements, syncUserAchievements } from "@/lib/db/achievements";
 import { logApiCall } from "@/api/globalApiCounter";
 
 interface SteamAPIResponse {
@@ -21,7 +21,7 @@ export const getAchievementOfGame = async (id: string, appid: number): Promise<A
     const data: SteamAPIResponse = await response.json();
 
     const achievements = (!data.playerstats || !data.playerstats.achievements) ? [] : data.playerstats.achievements;
-    insertOrUpdateAchievements(achievements, appid);
+    updateAchievements(achievements, appid);
     syncUserAchievements(achievements, appid, id);
     return achievements;
   } catch (e) {

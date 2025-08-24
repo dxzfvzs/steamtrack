@@ -7,7 +7,7 @@ import UserStatsOverview, { Tabs } from "@/components/user-stats/user-stats-over
 import { FullPageLoading } from "@/components/loading/loading";
 import { UserGamesProvider } from "@/contexts/user-games-context";
 import ExtendedStats from "@/components/user-stats/details/extended-stats-caller";
-import GameIdInput from "@/components/id-input/game-id-input";
+import GameIdInput from "@/components/input/game-id-input";
 
 export default function Page() {
   const params = useParams<{ id: string }>();
@@ -35,7 +35,7 @@ export default function Page() {
     <UserGamesProvider userId={user.steamid}>
       <UserStatsOverview user={user} selectedCard={selectedCard} setSelectedCard={setSelectedCard}/>
       <ExtendedStats user={user} selectedCard={selectedCard}/>
-      <GameIdInput/>
+      <GameIdInput steamid={user.steamid}/>
     </UserGamesProvider>
   );
 }

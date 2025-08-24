@@ -7,14 +7,17 @@ interface InputProps {
   handleSubmit: (e: FormEvent<HTMLFormElement>) => Promise<void>;
   value: string;
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
+  disabled?: boolean;
+  showButton?: boolean;
+  children?: React.ReactNode;
 }
 
 // Reusable component that can be used for any kind of id input, eq user or game
-export default function GenericIdInput(
-  { label, placeholder, handleSubmit, value, onChange }: InputProps) {
+export default function GenericInput(
+  { label, placeholder, handleSubmit, value, onChange, disabled, showButton, children }: InputProps) {
 
   return (
-    <div className="section round-border">
+    <div className={`section round-border ${disabled ? ' disabled' : ''}`}>
       <form className="id-input-form" onSubmit={handleSubmit}>
         <label className="id-input__label" htmlFor="id-input">{label}</label>
         <div className="id-input__container flex-gap">
@@ -27,12 +30,16 @@ export default function GenericIdInput(
             onChange={onChange}
             placeholder={placeholder}
             required
+            disabled={disabled}
           />
-          <button className="id-input__button round-border" type="submit">
-            Submit!
-          </button>
+          {showButton &&
+              <button className="id-input__button round-border" type="submit" disabled={disabled}>
+                  Submit!
+              </button>
+          }
         </div>
       </form>
+      {children}
     </div>
   );
 }

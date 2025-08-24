@@ -18,7 +18,7 @@ interface SteamApiExtraUserInfoResponse {
   };
 }
 
-// Fetches all possible info about the user from the steam server
+// Fetches all possible info about the user profile info from the steam server (nothing about games yet)
 export const getExtraUserInfo = async (id: string): Promise<ExtraUserInfo | null> => {
   if (!id) return null;
 

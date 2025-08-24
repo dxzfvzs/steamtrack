@@ -43,3 +43,19 @@
 .id-input__button:hover {
   background: var(--accent-active);
 }
+
+.game-suggestion-box {
+  display: flex;
+  gap: 0.2em;
+  margin-top: 0.5em;
+}
+
+.game-suggestion {
+  background: var(--accent);
+  padding: 0.5em 2em;
+}
+
+.game-suggestion:hover {
+  font-weight: bold;
+  background: var(--accent-active);
+}

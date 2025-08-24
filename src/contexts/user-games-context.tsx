@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { getAllUserGames } from "@/api/all-games-fetcher";
+import { getAllUserGames } from "@/api/games-fetcher";
 import { getAchievementOfGame } from "@/api/achievement-fetcher";
 import { AchievementData } from "@/types";
 

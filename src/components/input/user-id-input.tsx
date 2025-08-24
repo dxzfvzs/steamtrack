@@ -4,7 +4,7 @@ import "./id-input.css";
 import { FormEvent, useState } from "react";
 import { getUserIdFromVanity } from "@/api/vanity-resolver";
 import { isSteamId } from "@/evaluator";
-import GenericIdInput from "@/components/id-input/generic-id-input";
+import GenericInput from "@/components/input/generic-input";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/contexts/toast-context";
 
@@ -41,12 +41,13 @@ export default function UserIdInput() {
   };
 
   return (
-    <GenericIdInput
+    <GenericInput
       label="Your SteamID or vanity:"
       placeholder="Your SteamID or vanity goes here"
       value={inputValue}
       onChange={(e) => setInputValue(e.target.value)}
       handleSubmit={handleInputSubmit}
+      showButton={true}
     />
   );
 }
