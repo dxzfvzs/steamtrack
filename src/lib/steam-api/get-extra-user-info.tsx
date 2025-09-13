@@ -1,7 +1,7 @@
 "use server"
 
 import { insertUser } from "@/lib/db/user";
-import { logApiCall } from "@/api/globalApiCounter";
+import { logApiCall } from "@/lib/steam-api/utils";
 
 export interface ExtraUserInfo {
   steamid: string;

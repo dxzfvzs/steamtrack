@@ -2,12 +2,12 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ExtraUserInfo, getExtraUserInfo } from "@/api/extra-user-info-fetcher";
 import UserStatsOverview, { Tabs } from "@/components/user-stats/user-stats-overview";
 import { FullPageLoading } from "@/components/loading/loading";
 import { UserGamesProvider } from "@/contexts/user-games-context";
 import ExtendedStats from "@/components/user-stats/details/extended-stats-caller";
 import GameIdInput from "@/components/input/game-id-input";
+import { ExtraUserInfo, getExtraUserInfo } from "@/lib/steam-api/get-extra-user-info";
 
 export default function Page() {
   const params = useParams<{ id: string }>();

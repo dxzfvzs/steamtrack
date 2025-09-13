@@ -2,11 +2,11 @@
 
 import "./id-input.css";
 import { FormEvent, useState } from "react";
-import { getUserIdFromVanity } from "@/api/vanity-resolver";
-import { isSteamId } from "@/evaluator";
 import GenericInput from "@/components/input/generic-input";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/contexts/toast-context";
+import { isSteamId } from "@/lib/evaluator";
+import { getUserIdFromVanity } from "@/lib/steam-api/get-user-id-from-vanity";
 
 // Takes raw input from user, which is either potentially valid steam id right away,
 // valid vanity which can be resolved into id, or something entirely non-valid.

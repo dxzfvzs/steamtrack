@@ -7,11 +7,11 @@ CREATE TABLE IF NOT EXISTS users
 -- Static info about a game (shared by all users)
 CREATE TABLE IF NOT EXISTS update_log
 (
-    id               INTEGER PRIMARY KEY,
-    target           TEXT    NOT NULL,
-    last_updated     INTEGER NOT NULL,
-    id_metadata      INTEGER,
-    affected_entries INTEGER
+    id           INTEGER PRIMARY KEY,
+    target       TEXT    NOT NULL,
+    last_updated INTEGER NOT NULL,
+    id_metadata  INTEGER,
+    full_sync    BOOLEAN
 );
 
 -- Static info about a game (shared by all users)

@@ -4,20 +4,24 @@ export const logTargetTypes = ["storeGamesUpdate"] as const;
 export type LogTargetType = (typeof logTargetTypes)[number];
 
 // Logs timestamp of given action
-export function logAction(target: LogTargetType, metadata?: number, affected_entries?: number) {
+export function logAction(target: LogTargetType, metadata?: number, fullSync?: boolean) {
+  const fullSyncValue = fullSync === undefined ? null : (fullSync ? 1 : 0);
+
   return db.prepare(`
-      INSERT INTO update_log (target, last_updated, id_metadata, affected_entries)
+      INSERT INTO update_log (target, last_updated, id_metadata, full_sync)
       VALUES (?, strftime('%s', 'now'), ?, ?)
-  `).run(target, metadata, affected_entries);
+  `).run(target, metadata, fullSyncValue);
 }
 
-// Gets last timestamp of given action (or 0 if action never happened yet)
-export function getLastTimestampOfAction(target: LogTargetType) {
+// Gets last log of given action
+export function getLastActionLog(target: LogTargetType) {
   const stmt = db.prepare(`
       SELECT *
       FROM update_log
-      WHERE target = ? ORDER BY last_updated DESC LIMIT 1
+      WHERE target = ?
+      ORDER BY last_updated DESC
+      LIMIT 1
   `);
 
-  return stmt.get(target) as { last_updated: number } | undefined;
+  return stmt.get(target);
 }

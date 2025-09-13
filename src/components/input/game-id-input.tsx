@@ -4,7 +4,7 @@ import "./id-input.css";
 import GenericInput from "@/components/input/generic-input";
 import { FormEvent, useEffect, useState } from "react";
 import { useToast } from "@/contexts/toast-context";
-import { insertBorrowedGame } from "@/api/games-fetcher";
+import { fetchAndSaveAsBorrowed } from "@/lib/steam-api/fetch-and-save-as-borrowed";
 
 interface GameName {
   name: string;
@@ -38,12 +38,10 @@ export default function GameIdInput({ steamid }: { steamid: string }) {
     void fetchGames();
   }, []);
 
-  // Lazy load games on first user input
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setInputValue(value);
 
-    // Filter for suggestions
     const q = value.toLowerCase();
     setFiltered(
       games.filter((g) => g.name.toLowerCase().includes(q)).slice(0, 10)
@@ -58,7 +56,7 @@ export default function GameIdInput({ steamid }: { steamid: string }) {
 
     const ids = inputValue.split(",").map((id) => Number(id.trim()));
     for (const id of ids) {
-      const game = await insertBorrowedGame(id, steamid);
+      const game = await fetchAndSaveAsBorrowed(id, steamid);
       game
         ? showToast(`Inserted borrowed game ${game.name}`, "success")
         : showToast("Failed to insert borrowed game", "error");
@@ -70,7 +68,7 @@ export default function GameIdInput({ steamid }: { steamid: string }) {
     setInputValue("");
 
     try {
-      const game = await insertBorrowedGame(appid, steamid);
+      const game = await fetchAndSaveAsBorrowed(appid, steamid);
       if (game) showToast(`Inserted borrowed game ${game.name}`, "success");
       else showToast("Failed to insert borrowed game", "error");
     } catch (err) {

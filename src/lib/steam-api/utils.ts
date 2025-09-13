@@ -1,4 +1,3 @@
-// just for debug
 let apiCallCount = 0;
 
 export function logApiCall(where: string = "") {

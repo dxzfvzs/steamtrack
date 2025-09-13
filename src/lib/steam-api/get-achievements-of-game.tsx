@@ -2,7 +2,7 @@
 
 import { Achievement } from "@/types";
 import { updateAchievements, syncUserAchievements } from "@/lib/db/achievements";
-import { logApiCall } from "@/api/globalApiCounter";
+import { logApiCall } from "@/lib/steam-api/utils";
 
 interface SteamAPIResponse {
   success: boolean;
@@ -11,7 +11,7 @@ interface SteamAPIResponse {
   };
 }
 
-export const getAchievementOfGame = async (id: string, appid: number): Promise<Achievement[]> => {
+export const getAchievementsOfGame = async (id: string, appid: number): Promise<Achievement[]> => {
   const key = process.env.STEAM_KEY;
   const urlLang = `https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v0001/?appid=${appid}&key=${key}&steamid=${id}&l=eng`;
 

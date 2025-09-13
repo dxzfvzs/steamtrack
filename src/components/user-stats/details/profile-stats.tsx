@@ -1,7 +1,7 @@
 "use client"
 
 import "./detailed-stats.css";
-import { ExtraUserInfo } from "@/api/extra-user-info-fetcher";
+import { ExtraUserInfo } from "@/lib/steam-api/get-extra-user-info";
 
 export default function ProfileStats({ user }: { user: ExtraUserInfo }) {
   if (!user) {

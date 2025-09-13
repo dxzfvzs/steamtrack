@@ -1,6 +1,6 @@
 "use server"
 
-import { logApiCall } from "@/api/globalApiCounter";
+import { logApiCall } from "@/lib/steam-api/utils";
 
 interface SteamApiIdResponse {
   response: {

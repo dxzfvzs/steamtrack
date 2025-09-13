@@ -18,7 +18,7 @@ export default function GenericInput(
 
   return (
     <div className={`section round-border ${disabled ? ' disabled' : ''}`}>
-      <form className="id-input-form" onSubmit={handleSubmit}>
+      <form className="id-input-form" onSubmit={handleSubmit} autoComplete="off">
         <label className="id-input__label" htmlFor="id-input">{label}</label>
         <div className="id-input__container flex-gap">
           <input

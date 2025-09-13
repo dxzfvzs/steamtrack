@@ -1,9 +1,9 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { getAllUserGames } from "@/api/games-fetcher";
-import { getAchievementOfGame } from "@/api/achievement-fetcher";
+import { getAchievementsOfGame } from "@/lib/steam-api/get-achievements-of-game";
 import { AchievementData } from "@/types";
+import { getAllUserGames } from "@/lib/steam-api/get-all-user-games";
 
 interface UserGamesContextValue {
   games: AchievementData[];
@@ -84,7 +84,7 @@ export function UserGamesProvider({ userId, children }: { userId: string; childr
           continue;
         }
 
-        const achievements = await getAchievementOfGame(userId, g.game.appid);
+        const achievements = await getAchievementsOfGame(userId, g.game.appid);
 
         const total = achievements.length;
         const achieved = achievements.filter((a) => a.achieved).length;
