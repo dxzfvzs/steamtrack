@@ -1,12 +1,10 @@
 "use client";
 
 import "./user-stats.css";
-import ExtendedStats from "@/components/user-stats/details/extended-stats-caller";
 import ClickableStatCard from "@/components/user-stats/statcards/clickableStatCard";
 import ProgressStatCard from "@/components/user-stats/statcards/progressStatCard";
-import { hasAchievements, hasAtLeastOneAchieved, isCompleted, isInProgress, noProgress } from "@/evaluator";
-import { useState } from "react";
-import { ExtraUserInfo } from "@/api/extra-user-info-fetcher";
+import { hasAchievements, hasAtLeastOneAchieved, isCompleted, isInProgress, noProgress } from "@/lib/evaluator";
+import { ExtraUserInfo } from "@/lib/steam-api/get-extra-user-info";
 import { ProgressBar } from "@/components/loading/loading";
 import { useUserGamesContext } from "@/contexts/user-games-context";
 

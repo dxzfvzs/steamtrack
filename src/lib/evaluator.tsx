@@ -1,5 +1,13 @@
 import { AchievementData } from "@/types";
 
+const STALENESS = 60 * 60 * 24 * 30 * 2; // two months
+
+// Checks a given timestamp against staleness limit
+export const isStale = (last_updated: number,) => {
+  const now = Math.floor(Date.now() / 1000);
+  return now - last_updated > STALENESS;
+}
+
 // Takes AchievementData and returns true if the game has any achievements at all
 export const hasAchievements = (data: AchievementData): boolean => {
   return data.achievementStats.total > 0;
@@ -33,24 +41,4 @@ export const isInProgress = (data: AchievementData): boolean => {
 // Approximates whether given string can possibly be in the steam id format
 export const isSteamId = (id: string) => {
   return id.length == 17 && /^[0-9]+$/.test(id);
-}
-
-export const STALENESS = 60 * 60 * 24 * 30 * 2; // staleness limit of two months
-
-export const shouldFetchGameAchievements = (gameLastUpdated: number) => {
-  const now = Math.floor(Date.now() / 1000);
-  return now - gameLastUpdated > STALENESS;
-}
-
-export const shouldFetchUserAchievements = (userGame: {
-  last_updated_stats: number,
-  last_updated_achievements: number
-}) => {
-  const now = Math.floor(Date.now() / 1000);
-  const staleLimitAgo = now - STALENESS;
-
-  return (
-    userGame.last_updated_achievements < staleLimitAgo ||
-    userGame.last_updated_achievements < userGame.last_updated_stats
-  );
 }

@@ -58,7 +58,6 @@
 
 .progress-bad {
   background: var(--progress-bad);
-
 }
 
 .progress-neutral {
@@ -67,16 +66,4 @@
 
 .progress-good {
   background: var(--progress-good);
-}
-
-.disabled {
-  opacity: 0.4;
-}
-
-.disabled:hover {
-  cursor: not-allowed;
-}
-
-.clickable:hover {
-  cursor: pointer;
 }

@@ -68,10 +68,22 @@ main {
   font-weight: bold;
 }
 
+.italic {
+  font-style: italic;
+}
+
 .lighter {
   font-weight: lighter;
 }
 
-.clickable:hover {
-  cursor: pointer;
+.opaque {
+ opacity: 0.6;
+}
+
+.disabled {
+  opacity: 0.4;
+}
+
+.disabled:hover {
+  cursor: not-allowed;
 }

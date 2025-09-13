@@ -11,8 +11,8 @@ import {
   isCompleted,
   isInProgress,
   noProgress
-} from "@/evaluator";
-import { ExtraUserInfo } from "@/api/extra-user-info-fetcher";
+} from "@/lib/evaluator";
+import { ExtraUserInfo } from "@/lib/steam-api/get-extra-user-info";
 import { useUserGamesContext } from "@/contexts/user-games-context";
 import AchievementStats from "@/components/user-stats/details/achievement-stats";
 
