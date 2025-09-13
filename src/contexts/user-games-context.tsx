@@ -1,8 +1,8 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import React, { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import { getAchievementsOfGame } from "@/lib/steam-api/get-achievements-of-game";
-import { AchievementData } from "@/types";
+import { Achievement, AchievementData, Game } from "@/types";
 import { getAllUserGames } from "@/lib/steam-api/get-all-user-games";
 
 interface UserGamesContextValue {
@@ -11,6 +11,7 @@ interface UserGamesContextValue {
   processed: { progress: number; total: number } | null;
   userProgress: number;
   userId: string | null;
+  upsertGame?: (game: Game) => void;
 }
 
 const UserGamesContext = createContext<UserGamesContextValue | undefined>(undefined);
@@ -66,6 +67,8 @@ export function UserGamesProvider({ userId, children }: { userId: string; childr
   }, [loading, games]);
 
   // Heavy on API calls, fetch achievement for each game.
+  // Skips games with has_community_visible_stats =
+  // Skips games with tag fully_loaded in achievements
   useEffect(() => {
     if (!userId || games.length === 0) return;
 
@@ -118,8 +121,38 @@ export function UserGamesProvider({ userId, children }: { userId: string; childr
     void fetchAchievements();
   }, [userId, games.length]);
 
+  const upsertGame = async (newGame: Game) => {
+    if (!userId) return;
+
+    let achievements: Achievement[] = [];
+    let achievementStats = { total: 0, achieved: 0, progress: 0, fullyLoaded: true };
+
+    try {
+      achievements = await getAchievementsOfGame(userId, newGame.appid);
+      const total = achievements.length;
+      const achieved = achievements.filter(a => a.achieved).length;
+      const progress = total > 0 ? (achieved / total) * 100 : 0;
+      achievementStats = { total, achieved, progress, fullyLoaded: true };
+    } catch (err) {
+      console.error("Failed to fetch achievements for new game", err);
+    }
+
+    const achievementData: AchievementData = {
+      game: newGame,
+      achievementStats,
+    };
+
+    setGames(prevGames => {
+      const idx = prevGames.findIndex(g => g.game.appid === newGame.appid);
+      if (idx === -1) return [...prevGames, achievementData];
+      const updated = [...prevGames];
+      updated[idx] = achievementData;
+      return updated;
+    });
+  };
+
   return (
-    <UserGamesContext.Provider value={{ games, loading, processed, userProgress, userId }}>
+    <UserGamesContext.Provider value={{ games, loading, processed, userProgress, userId, upsertGame }}>
       {children}
     </UserGamesContext.Provider>
   );

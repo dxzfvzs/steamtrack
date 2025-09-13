@@ -1,6 +1,6 @@
 "use server"
 
-import { CommonGameData } from "@/types";
+import { CommonGameData, Game } from "@/types";
 import { insertOrUpdateGames, insertOrUpdateUserGames } from "@/lib/db/games";
 import { logApiCall } from "@/lib/steam-api/utils";
 
@@ -19,7 +19,7 @@ interface SteamAPIResponseGetInfoSingleGame {
 }
 
 // Fetches app details of given app and inserts it as borrowed app into db for given user
-export const fetchAndSaveAsBorrowed = async (id: number, userId: string): Promise<CommonGameData | undefined> => {
+export const fetchAndSaveAsBorrowed = async (id: number, userId: string): Promise<Game | undefined> => {
   const url = `https://store.steampowered.com/api/appdetails?appids=${id}`;
 
   try {
@@ -50,7 +50,7 @@ export const fetchAndSaveAsBorrowed = async (id: number, userId: string): Promis
       insertOrUpdateGames([game]);
       insertOrUpdateUserGames([userGame], userId, true);
 
-      return game;
+      return userGame;
     }
   } catch (e) {
     console.error(e);

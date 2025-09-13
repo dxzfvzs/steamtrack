@@ -1,5 +1,6 @@
 import db from '@/lib/db/sqlite';
 import { AchievementData, CommonGameData, Game } from "@/types";
+import { isStale } from "@/lib/evaluator";
 
 interface UserGameRowAggregate extends Game {
   total_achievements: number;
@@ -8,6 +9,7 @@ interface UserGameRowAggregate extends Game {
   last_updated_achievements: number;
   user_id: string;
   borrowed: number;
+  last_updated: number;
 }
 
 // Why last updated timestamp at 0 somewhere?
@@ -71,6 +73,7 @@ export function getAllUserGamesFromDB(user_id: string): AchievementData[] {
              g.name,
              g.img_icon_url,
              g.has_community_visible_stats,
+             g.last_updated,
              COALESCE(a.total_count, 0)              AS total_achievements,
              COALESCE((SELECT COUNT(*)
                        FROM user_achievements ua
@@ -100,7 +103,7 @@ export function getAllUserGamesFromDB(user_id: string): AchievementData[] {
       total: row.total_achievements,
       achieved: row.achieved_count,
       progress: row.total_achievements ? Math.round((row.achieved_count / row.total_achievements) * 100) : 0,
-      fullyLoaded: !row.has_community_visible_stats || row.last_updated_achievements > 0
+      fullyLoaded: !row.has_community_visible_stats || !isStale(row.last_updated_achievements) || !isStale(row.last_updated)
     },
   }));
 }

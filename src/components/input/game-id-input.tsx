@@ -18,7 +18,7 @@ export default function GameIdInput({ steamid }: { steamid: string }) {
   const [filtered, setFiltered] = useState<GameName[]>([]);
   const [loadingGames, setLoadingGames] = useState(true);
   const showToast = useToast();
-  const { games: assignedGames, loading } = useUserGamesContext();
+  const { games: assignedGames, loading, upsertGame } = useUserGamesContext();
 
   useEffect(() => {
     const fetchGames = async () => {
@@ -69,6 +69,7 @@ export default function GameIdInput({ steamid }: { steamid: string }) {
         showToast(`Inserted borrowed game ${game.name}`, "success");
         setGames(prev => prev.filter(g => g.appid !== game.appid));
         setFiltered(prev => prev.filter(g => g.appid !== game.appid));
+        if (upsertGame) upsertGame(game);
       } else {
         showToast("Failed to insert borrowed game", "error");
       }
