@@ -5,6 +5,7 @@ import GenericInput from "@/components/input/generic-input";
 import { FormEvent, useEffect, useState } from "react";
 import { useToast } from "@/contexts/toast-context";
 import { fetchAndSaveAsBorrowed } from "@/lib/steam-api/fetch-and-save-as-borrowed";
+import { useUserGamesContext } from "@/contexts/user-games-context";
 
 interface GameName {
   name: string;
@@ -15,28 +16,32 @@ export default function GameIdInput({ steamid }: { steamid: string }) {
   const [inputValue, setInputValue] = useState("");
   const [games, setGames] = useState<GameName[]>([]);
   const [filtered, setFiltered] = useState<GameName[]>([]);
-  const [loadingGames, setLoadingGames] = useState(false);
+  const [loadingGames, setLoadingGames] = useState(true);
   const showToast = useToast();
+  const { games: assignedGames, loading } = useUserGamesContext();
 
   useEffect(() => {
     const fetchGames = async () => {
-      if (!games.length && !loadingGames) {
+      if (loading) return;
+
+      if (!games || games.length === 0) {
         setLoadingGames(true);
         try {
           const res = await fetch("/api/games/names");
           const data: GameName[] = await res.json();
-          setGames(data);
+
+          const appidsToRemove = new Set(assignedGames.map(ad => ad.game.appid));
+          setGames(data.filter(g => !appidsToRemove.has(g.appid)));
         } catch (err) {
           console.error(err);
           showToast("Failed to fetch games", "error");
-        } finally {
-          setLoadingGames(false);
         }
       }
+      setLoadingGames(false);
     };
 
     void fetchGames();
-  }, []);
+  }, [loading]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -48,29 +53,25 @@ export default function GameIdInput({ steamid }: { steamid: string }) {
     );
   };
 
-  const handleInputSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     e.stopPropagation();
 
-    if (!inputValue.trim()) return;
-
-    const ids = inputValue.split(",").map((id) => Number(id.trim()));
-    for (const id of ids) {
-      const game = await fetchAndSaveAsBorrowed(id, steamid);
-      game
-        ? showToast(`Inserted borrowed game ${game.name}`, "success")
-        : showToast("Failed to insert borrowed game", "error");
+    if (filtered.length > 0) {
+      void handleSuggestionClick(filtered[0].appid)
     }
   };
 
   const handleSuggestionClick = async (appid: number) => {
-    setFiltered([]);
-    setInputValue("");
-
     try {
       const game = await fetchAndSaveAsBorrowed(appid, steamid);
-      if (game) showToast(`Inserted borrowed game ${game.name}`, "success");
-      else showToast("Failed to insert borrowed game", "error");
+      if (game) {
+        showToast(`Inserted borrowed game ${game.name}`, "success");
+        setGames(prev => prev.filter(g => g.appid !== game.appid));
+        setFiltered(prev => prev.filter(g => g.appid !== game.appid));
+      } else {
+        showToast("Failed to insert borrowed game", "error");
+      }
     } catch (err) {
       console.error(err);
       showToast("Failed to insert borrowed game", "error");
@@ -83,13 +84,14 @@ export default function GameIdInput({ steamid }: { steamid: string }) {
         label="Anything missing? Search for it here :)"
         placeholder="Epic game name here"
         value={inputValue}
+        handleSubmit={handleSubmit}
         onChange={handleInputChange}
-        handleSubmit={handleInputSubmit}
         disabled={loadingGames}
       >
         <div className="flex flex-gap game-suggestion-box">
           {filtered.map((g) => (
-            <div key={g.appid} className="clickable game-suggestion round-border" onClick={() => handleSuggestionClick(g.appid)}>
+            <div key={g.appid} className="clickable game-suggestion round-border"
+                 onClick={() => handleSuggestionClick(g.appid)}>
               <span className="bold">{g.name}</span>
               <span className="italic opaque"> ({g.appid})</span>
             </div>

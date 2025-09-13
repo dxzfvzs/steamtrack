@@ -4,7 +4,7 @@ import { ChangeEvent, FormEvent } from "react";
 interface InputProps {
   label: string;
   placeholder: string;
-  handleSubmit: (e: FormEvent<HTMLFormElement>) => Promise<void>;
+  handleSubmit?: (e: FormEvent<HTMLFormElement>) => Promise<void>;
   value: string;
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
   disabled?: boolean;
@@ -16,9 +16,14 @@ interface InputProps {
 export default function GenericInput(
   { label, placeholder, handleSubmit, value, onChange, disabled, showButton, children }: InputProps) {
 
+  const handleEmptySubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
   return (
     <div className={`section round-border ${disabled ? ' disabled' : ''}`}>
-      <form className="id-input-form" onSubmit={handleSubmit} autoComplete="off">
+      <form className="id-input-form" onSubmit={handleSubmit ? handleSubmit : handleEmptySubmit} autoComplete="off">
         <label className="id-input__label" htmlFor="id-input">{label}</label>
         <div className="id-input__container flex-gap">
           <input
