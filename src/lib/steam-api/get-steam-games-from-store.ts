@@ -10,6 +10,8 @@ interface SteamAPIResponseGetAllGamesOnSteamFiltered {
       appid: number;
       name: string;
     }[];
+    have_more_results: boolean;
+    last_appid: number;
   };
 }
 
@@ -27,12 +29,17 @@ export const getSteamGamesFromStore = async (lastFetchedId?: number) => {
     while (!fullFetch) {
       const response = await fetch(`${url}&last_appid=${lastAppId}`);
       logApiCall(`getAllSteamGamesFromStore processed with id (${lastAppId})`);
-      console.log(response.status, response.statusText);
 
       const data: SteamAPIResponseGetAllGamesOnSteamFiltered = await response.json();
-      if (!data || !data.response) {
+      if (!data || !data.response || !data.response.apps) {
         console.error("response came back empty!! gotta eep.")
         await new Promise(r => setTimeout(r, 10000));
+        continue;
+      }
+
+      if (data.response && !data.response.have_more_results) {
+        fullFetch = true;
+        logAction("storeGamesUpdate", lastAppId, fullFetch);
         continue;
       }
 
@@ -41,8 +48,7 @@ export const getSteamGamesFromStore = async (lastFetchedId?: number) => {
       })
 
       insertOrUpdateGames(games);
-      lastAppId = games[games.length - 1].appid;
-      fullFetch = games.length === 0 && response.status === 200;
+      lastAppId = data.response.last_appid;
       logAction("storeGamesUpdate", lastAppId, fullFetch);
     }
   } catch (e) {
