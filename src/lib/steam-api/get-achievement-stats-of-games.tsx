@@ -1,7 +1,5 @@
 "use server"
 
-import { Achievement } from "@/types";
-import { updateAchievements, syncUserAchievements } from "@/lib/db/achievements";
 import { logApiCall } from "@/lib/steam-api/utils";
 
 
@@ -118,28 +116,105 @@ import { logApiCall } from "@/lib/steam-api/utils";
  * **/
 
 
-interface SteamAPIResponse {
-  success: boolean;
-  playerstats: {
-    achievements: Achievement[];
+// api 2
+interface SteamAPIResponseUnlockedAchievements {
+  response: {
+    games: {
+      "appid": number,
+      "total_achievements"?: number,
+      "achievements"?: {
+        "statid": number,
+        "bit": number,
+        "name": string,
+        "desc": string,
+        "icon": string,
+        "icon_gray": string,
+        "hidden": boolean,
+        "player_percent_unlocked": string,
+      }[];
+    }[];
   };
 }
 
-export const getAchievementsOfGame = async (id: string, appid: number): Promise<Achievement[]> => {
-  const key = process.env.STEAM_KEY;
-  const urlLang = `https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v0001/?appid=${appid}&key=${key}&steamid=${id}&l=eng`;
+// api 3
+interface SteamAPIResponseAchievementDetails {
+  game: {
+    gamename: string;
+    gameVersion: number;
+    availableGameStats: {
+      achievements: {
+        name: string; // key basically
+        defaultvalue: number;
+        "displayName": string,
+        "hidden": number, // if hidden then no description field present
+        "description": string,
+        "icon": string, // full link
+        "icongray": string, // full link
+      }
+    }
+  };
+}
 
-  try {
-    const response = await fetch(urlLang);
-    logApiCall("getAchievementOfGame");
-    const data: SteamAPIResponse = await response.json();
-
-    const achievements = (!data.playerstats || !data.playerstats.achievements) ? [] : data.playerstats.achievements;
-    updateAchievements(achievements, appid);
-    syncUserAchievements(achievements, appid, id);
-    return achievements;
-  } catch (e) {
-    console.error(e);
-    return [];
+// api 4
+interface SteamAPIResponseGlobalStats {
+  achievementpercentages: {
+    achievements: {
+      name: string;
+      percent: number;
+    }[];
   }
 }
+
+export const getAchievementsOfGame = async (appid: number) => {
+  const key = process.env.STEAM_KEY;
+
+  const urlAchievementDetails = `https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/?key=${key}`;
+  const urlGlobalStats = `https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v0002/?format=json`;
+
+}
+
+export const getAchievementStatsOfGames = async (id: string, appid: number[]) => {
+  const key = process.env.STEAM_KEY;
+  const limit = Number(process.env.NEXT_PUBLIC_ACHIEVEMENTS_BUNDLE_FETCH_LIMIT ?? 100);
+
+  const chunkArray = (arr: number[], size: number) => {
+    const res = [];
+    for (let i = 0; i < arr.length; i += size) {
+      res.push(arr.slice(i, i + size));
+    }
+    return res;
+  };
+
+  const chunks = chunkArray(appid, limit);
+  const allResults: {
+    appid: number;
+    total: number;
+    unlocked: { name: string; description: string; icon: string; hidden: boolean }[];
+  }[] = [];
+  for (const chunk of chunks) {
+    const idsString = chunk.map((a, index) => `&appids[${index}]=${a}`).join('');
+    const url = `https://api.steampowered.com/IPlayerService/GetTopAchievementsForGames/v1/?key=${key}&steamid=${id}&max_achievements=100000${idsString}`;
+
+    try {
+      const response = await fetch(url);
+      logApiCall(`urlUnlockedAchievements of ${chunk.length} games`);
+      const data: SteamAPIResponseUnlockedAchievements = await response.json();
+      const mapped = data.response.games.map(g => ({
+        appid: g.appid,
+        total: g.total_achievements || 0,
+        unlocked:
+          g.achievements?.map(a => ({
+            name: a.name,
+            description: a.desc,
+            icon: a.icon,
+            hidden: a.hidden
+          })) || []
+      }));
+      allResults.push(...mapped);
+    } catch (e) {
+      console.error('Failed to fetch achievements for chunk', chunk, e);
+    }
+  }
+
+  return allResults;
+};

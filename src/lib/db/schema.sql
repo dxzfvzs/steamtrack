@@ -20,7 +20,6 @@ CREATE TABLE IF NOT EXISTS games
     appid                       INTEGER PRIMARY KEY,
     name                        TEXT NOT NULL,
     img_icon_url                TEXT,
-    has_community_visible_stats BOOLEAN,
     last_updated                INTEGER
 );
 
@@ -44,7 +43,6 @@ CREATE TABLE IF NOT EXISTS user_games
     playtime_forever          INTEGER NOT NULL DEFAULT 0,
     borrowed                  BOOLEAN NOT NULL DEFAULT 0,
     last_updated_stats        INTEGER,
-    last_updated_achievements INTEGER,
     PRIMARY KEY (user_id, appid),
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     FOREIGN KEY (appid) REFERENCES games (appid) ON DELETE CASCADE

@@ -49,8 +49,8 @@ export default function GameTable({ data }: GameTableProps) {
         <th className="id-th">App ID</th>
         <th onClick={() => handleSort("name")} className="sortable">Name</th>
 
-        <th onClick={() => handleSort("achievedAchievements")} className="sortable ach-th">Achieved</th>
-        <th onClick={() => handleSort("totalAchievements")} className="sortable ach-th">Total</th>
+        <th onClick={() => handleSort("achieved")} className="sortable ach-th">Achieved</th>
+        <th onClick={() => handleSort("total")} className="sortable ach-th">Total</th>
 
         <th onClick={() => handleSort("progress")} className="sortable ach-th">Average</th>
 
@@ -66,10 +66,10 @@ export default function GameTable({ data }: GameTableProps) {
           <AppIdCell appid={entry.appid}/>
           <NameCell appid={entry.appid} name={entry.name}/>
 
-          <AchievementCell achievements={entry.achievedAchievements}/>
-          <AchievementCell achievements={entry.totalAchievements}/>
+          <AchievementCell achievements={entry.achieved}/>
+          <AchievementCell achievements={entry.total}/>
 
-          <AchievementProgressCell progress={entry.progress} achieved={entry.achievedAchievements}/>
+          <AchievementProgressCell progress={entry.progress} achieved={entry.achieved}/>
 
           <PlaytimeCell time={entry.playtime2Week}/>
           <PlaytimeCell time={entry.playtimeForever}/>
