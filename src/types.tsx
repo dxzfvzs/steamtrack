@@ -10,10 +10,15 @@ export interface CommonGameData {
   appid: number;
   name: string;
   img_icon_url?: string; // used for fetch like "https://store.akamai.steamstatic.com/images/storepagebackground/app/{appid}?t={url}",
+  last_updated_achievements?: number;
 }
 
 // whole per user game data returned from steam api when fetching all user games
 export interface Game extends CommonGameData, PersonalGameData {
+}
+
+export interface AchievementUnlocks extends Achievement {
+  unlocked: boolean;
 }
 
 export interface Achievement extends PartialAchievement, AchievementCompletion {

@@ -47,7 +47,7 @@ import { logApiCall } from "@/lib/steam-api/utils";
  *             "player_percent_unlocked": "35.2"
  *           },
  *
- * API 3 - No description. No global nor personal unlock statistics.
+ * API 3 - No global nor personal unlock statistics.
  * https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/?key=${key}&appid=${id}
  * - each game needs separate fetch
  * - has name, key, hidden, icon, but lacks global percent (and description for hidden achievements. public ones have it).
@@ -115,7 +115,6 @@ import { logApiCall } from "@/lib/steam-api/utils";
  *
  * **/
 
-
 // api 2
 interface SteamAPIResponseUnlockedAchievements {
   response: {
@@ -125,7 +124,7 @@ interface SteamAPIResponseUnlockedAchievements {
       "achievements"?: {
         "statid": number,
         "bit": number,
-        "name": string,
+        "name": string, // displayname
         "desc": string,
         "icon": string,
         "icon_gray": string,
@@ -134,43 +133,6 @@ interface SteamAPIResponseUnlockedAchievements {
       }[];
     }[];
   };
-}
-
-// api 3
-interface SteamAPIResponseAchievementDetails {
-  game: {
-    gamename: string;
-    gameVersion: number;
-    availableGameStats: {
-      achievements: {
-        name: string; // key basically
-        defaultvalue: number;
-        "displayName": string,
-        "hidden": number, // if hidden then no description field present
-        "description": string,
-        "icon": string, // full link
-        "icongray": string, // full link
-      }
-    }
-  };
-}
-
-// api 4
-interface SteamAPIResponseGlobalStats {
-  achievementpercentages: {
-    achievements: {
-      name: string;
-      percent: number;
-    }[];
-  }
-}
-
-export const getAchievementsOfGame = async (appid: number) => {
-  const key = process.env.STEAM_KEY;
-
-  const urlAchievementDetails = `https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/?key=${key}`;
-  const urlGlobalStats = `https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v0002/?format=json`;
-
 }
 
 export const getAchievementStatsOfGames = async (id: string, appid: number[]) => {

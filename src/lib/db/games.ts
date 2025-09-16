@@ -11,22 +11,13 @@ interface UserGameRowAggregate extends Game {
   last_updated: number;
 }
 
-// Why last updated timestamp at 0 somewhere?
-// Idea is to force trigger a reload of underlying data for all possible users, but at their convenience
-// (eq. even if they log in a month later)
-// TODO: proper reset to something sensible so it does not trigger refresh always?
-
 // Inserts or updates the shared game data into database
 export function insertOrUpdateGames(data: CommonGameData[]) {
   const INSERT_GAME_SQL = `
-      INSERT INTO games(appid, name, img_icon_url, last_updated)
-      VALUES (?, ?, ?, strftime('%s', 'now'))
-      ON CONFLICT(appid) DO UPDATE SET name         = excluded.name,
-                                       img_icon_url = CASE
-                                                          WHEN excluded.img_icon_url IS NOT NULL
-                                                              THEN excluded.img_icon_url
-                                                          ELSE img_icon_url END,
-                                       last_updated = excluded.last_updated;
+      INSERT INTO games(appid, name, img_icon_url, last_updated_achievements)
+      VALUES (?, ?, ?, 0)
+      ON CONFLICT(appid) DO UPDATE SET name                      = excluded.name,
+                                       img_icon_url              = excluded.img_icon_url
   `;
 
   const stmt = db.prepare(INSERT_GAME_SQL);
@@ -39,22 +30,19 @@ export function insertOrUpdateGames(data: CommonGameData[]) {
 }
 
 // Inserts or updates the personal game data into database
-export function insertOrUpdateUserGames(data: Game[], user_id: string, borrowed: boolean = false) {
+export function insertOrUpdateUserGames(data: Game[], user_id: string) {
 
   const INSERT_USER_GAME_SQL = `
-      INSERT INTO user_games(user_id, appid, playtime_2weeks, playtime_forever, borrowed, last_updated_stats)
-      VALUES (?, ?, ?, ?, ?, strftime('%s', 'now'))
-      ON CONFLICT(user_id, appid) DO UPDATE SET playtime_2weeks    = excluded.playtime_2weeks,
-                                                playtime_forever   = excluded.playtime_forever,
-                                                borrowed           = excluded.borrowed,
-                                                last_updated_stats = strftime('%s', 'now');
+      INSERT INTO user_games(user_id, appid, playtime_forever, borrowed)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(user_id, appid) DO UPDATE SET playtime_forever = excluded.playtime_forever,
+                                                borrowed         = excluded.borrowed
   `;
-
   const stmt = db.prepare(INSERT_USER_GAME_SQL);
 
   db.transaction(() => {
-    for (const { appid, playtime_2weeks, playtime_forever } of data) {
-      stmt.run(user_id, appid, playtime_2weeks ?? 0, playtime_forever ?? 0, borrowed ? 1 : 0);
+    for (const { appid, playtime_forever, borrowed } of data) {
+      stmt.run(user_id, appid, playtime_forever ?? 0, borrowed ? 1 : 0);
     }
   })();
 }
@@ -65,7 +53,7 @@ export function getAllUserGamesFromDB(user_id: string): Game[] {
       SELECT ug.*,
              g.name,
              g.img_icon_url,
-             g.last_updated,
+             g.last_updated_achievements,
              ug.borrowed
       FROM user_games ug
                JOIN games g ON ug.appid = g.appid
@@ -81,6 +69,7 @@ export function getAllUserGamesFromDB(user_id: string): Game[] {
     borrowed: row.borrowed,
     playtime_forever: row.playtime_forever,
     playtime_2weeks: row.playtime_2weeks,
+    last_updated_achievements: row.last_updated_achievements,
   }));
 }
 
@@ -93,4 +82,14 @@ export function getAllGameNames(): { name: string; appid: number }[] {
 
   const stmt = db.prepare(SELECT_GAME_NAMES);
   return stmt.all() as { name: string; appid: number }[];
+}
+
+
+export function getGame(appid: number) {
+  const GET_GAME = `
+      SELECT *
+      FROM games
+      WHERE appid = ?
+  `;
+  return db.prepare(GET_GAME).get(appid);
 }
