@@ -93,7 +93,7 @@ function AchievementList({ game, userid }: { game: Game; userid: string }) {
               <div className="achievement--tick achievement--tick-achieved">😊</div>
               <div className="achievement--description">
                 <span className="bold">{a.name}</span>
-                <span className="lighter">: {a.description}</span>
+                <span className="lighter">{a.description && `: ${a.description}`}</span>
               </div>
               <div className="achievement--percent">
                 <span className="lighter">{a.player_percent_unlocked} %</span>
