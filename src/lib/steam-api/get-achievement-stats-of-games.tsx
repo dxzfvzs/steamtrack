@@ -180,3 +180,9 @@ export const getAchievementStatsOfGames = async (id: string, appid: number[]) =>
 
   return allResults;
 };
+
+
+export const getAchievementStatsOfGame = async (id: string, appid: number) => {
+  const res = await getAchievementStatsOfGames(id, [appid])
+  return res[0];
+};

@@ -6,16 +6,10 @@ import { fetchFullAchievementsOfGame } from "@/lib/steam-api/fetch-full-achievem
 import { isStale } from "@/lib/evaluator";
 
 export const fetchGameInfoAndMarkAsBorrowed = async (appid: number, steamid: string): Promise<Game | undefined> => {
-  const key = process.env.STEAM_KEY;
-  const url = `https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/?key=${key}&appid=${appid}`;
-
   try {
-    const res = await fetch(`/api/games/game?appid=${appid}`);
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const res = await fetch(`${baseUrl}/api/games/game?appid=${appid}`);
     const data: { result: CommonGameData } = await res.json();
-
-    if (isStale(data.result.last_updated_achievements)) {
-      await fetchFullAchievementsOfGame(appid, 1, steamid, [])
-    }
 
     const usergame: Game = {
       ...data.result,
@@ -27,7 +21,7 @@ export const fetchGameInfoAndMarkAsBorrowed = async (appid: number, steamid: str
     insertOrUpdateGames([data.result]);
     insertOrUpdateUserGames([usergame], steamid);
     return usergame;
-  } catch {
-    console.error("Error fetching game info");
+  } catch (e){
+    console.error(e);
   }
 }

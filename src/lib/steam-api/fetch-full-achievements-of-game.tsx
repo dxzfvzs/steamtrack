@@ -2,7 +2,12 @@
 
 import { AchievementUnlocks, PartialAchievement } from "@/types";
 import { logApiCall } from "@/lib/steam-api/utils";
-import { updateGameAchievements, updateUserAchievements } from "@/lib/db/achievements";
+import {
+  fetchAllAchievementsOfGameWithUnlocks,
+  updateGameAchievements,
+  updateUserAchievements
+} from "@/lib/db/achievements";
+import { isStale } from "@/lib/evaluator";
 
 interface SteamAPIResponseAchievementDetails {
   game: {
@@ -31,14 +36,37 @@ interface SteamAPIResponseGlobalStats {
   }
 }
 
-export const fetchFullAchievementsOfGame = async (appid: number, total: number, userid: string, achieved: PartialAchievement[]) => {
+export const fetchFullAchievementsOfGame = async (
+  appid: number, total: number | undefined, userid: string,
+  achieved: PartialAchievement[], lastUpdated: number | undefined, forceUpdateWhenStale?: boolean
+) => {
   const key = process.env.STEAM_KEY;
   const urlAchievementDetails = `https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/?key=${key}&appid=${appid}`;
   const urlGlobalStats = `https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v0002/?format=json&gameid=${appid}`;
 
-  if (total == 0) {
+  if (total === 0) {
     updateGameAchievements([], appid);
     updateUserAchievements([], appid, userid);
+    return;
+  }
+
+  if (!isStale(lastUpdated) && !forceUpdateWhenStale) {
+    const dbAchievements = await fetchAllAchievementsOfGameWithUnlocks(appid, userid);
+    const achievementUnlocks: AchievementUnlocks[] = dbAchievements.map(achievement => {
+      const unlocked = achieved.some(x => x.name == achievement.name);
+
+      return {
+        name: achievement.name,
+        hidden: achievement.hidden,
+        icon: achievement.icon,
+        key: achievement.key,
+        description: achievement.description,
+        player_percent_unlocked: achievement.player_percent_unlocked,
+        unlocked: unlocked,
+      }
+    });
+
+    updateUserAchievements(achievementUnlocks, appid, userid);
     return;
   }
 

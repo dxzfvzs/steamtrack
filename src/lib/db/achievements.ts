@@ -68,7 +68,7 @@ export function updateUserAchievements(data: AchievementUnlocks[], appid: number
   `;
 
   const INSERT_USER_ACHIEVEMENT_SQL = `
-      INSERT INTO user_achievements(user_id, key, appid)
+      INSERT OR IGNORE INTO user_achievements(user_id, key, appid)
       VALUES (?, ?, ?)
   `;
 
@@ -100,7 +100,7 @@ export function updateUserAchievements(data: AchievementUnlocks[], appid: number
     for (const key of toDelete) {
       deleteStmt.run(user_id, key, appid);
     }
-    for (const key of freshlyFetchedAchieved) {
+    for (const key of toInsert) {
       insertStmt.run(user_id, key, appid);
     }
   })();
