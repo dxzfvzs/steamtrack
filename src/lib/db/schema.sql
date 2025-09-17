@@ -1,7 +1,8 @@
 -- Steam user
 CREATE TABLE IF NOT EXISTS users
 (
-    id TEXT PRIMARY KEY
+    id TEXT PRIMARY KEY,
+    vanity TEXT
 );
 
 -- Static info about a game (shared by all users)

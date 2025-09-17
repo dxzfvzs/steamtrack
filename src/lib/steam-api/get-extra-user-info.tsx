@@ -1,6 +1,6 @@
 "use server"
 
-import { insertUser } from "@/lib/db/user";
+import { insertOrUpdateUser } from "@/lib/db/user";
 import { logApiCall } from "@/lib/steam-api/utils";
 
 export interface ExtraUserInfo {
@@ -32,6 +32,6 @@ export const getExtraUserInfo = async (id: string): Promise<ExtraUserInfo | null
   const data: SteamApiExtraUserInfoResponse = await response.json();
 
   if (!data || data.response.players.length == 0) return null;
-  insertUser(data.response.players[0].steamid);
+  insertOrUpdateUser(data.response.players[0].steamid, data.response.players[0].personaname);
   return data.response.players[0];
 }

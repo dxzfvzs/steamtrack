@@ -6,6 +6,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { useToast } from "@/contexts/toast-context";
 import { useUserGamesContext } from "@/contexts/user-games-context";
 import { fetchGameInfoAndMarkAsBorrowed } from "@/lib/steam-api/fetch-game-info";
+import ClickableSuggestion from "@/components/input/clickable-suggestion";
 
 interface GameName {
   name: string;
@@ -89,13 +90,14 @@ export default function GameIdInput({ steamid }: { steamid: string }) {
         onChange={handleInputChange}
         disabled={loadingGames}
       >
-        <div className="flex flex-gap game-suggestion-box">
+        <div className="flex flex-gap suggestion-box">
           {filtered.map((g) => (
-            <div key={g.appid} className="clickable game-suggestion round-border"
-                 onClick={() => handleSuggestionClick(g.appid)}>
-              <span className="bold">{g.name}</span>
-              <span className="italic opaque"> ({g.appid})</span>
-            </div>
+            <ClickableSuggestion
+              key={g.appid}
+              label={g.name}
+              id={g.appid}
+              onSelect={handleSuggestionClick}
+            />
           ))}
         </div>
       </GenericInput>
