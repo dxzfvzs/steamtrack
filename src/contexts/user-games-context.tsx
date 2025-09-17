@@ -121,7 +121,7 @@ export function UserGamesProvider({ userId, children }: { userId: string; childr
         total += game.achievementStats.achieved > 0 ? game.achievementStats.achieved / game.achievementStats.total * 100 : 0;
       }
     });
-    setUserProgress(Math.round(validGames > 0 ? total / validGames : 0));
+    setUserProgress(Number((validGames > 0 ? total / validGames : 0).toFixed(2)));
   }, [games]);
 
 
