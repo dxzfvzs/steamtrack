@@ -4,8 +4,8 @@ import "./id-input.css";
 import GenericInput from "@/components/input/generic-input";
 import { FormEvent, useEffect, useState } from "react";
 import { useToast } from "@/contexts/toast-context";
-import { fetchAndSaveAsBorrowed } from "@/lib/steam-api/fetch-and-save-as-borrowed";
 import { useUserGamesContext } from "@/contexts/user-games-context";
+import { fetchGameInfoAndMarkAsBorrowed } from "@/lib/steam-api/fetch-game-info";
 
 interface GameName {
   name: string;
@@ -18,11 +18,11 @@ export default function GameIdInput({ steamid }: { steamid: string }) {
   const [filtered, setFiltered] = useState<GameName[]>([]);
   const [loadingGames, setLoadingGames] = useState(true);
   const showToast = useToast();
-  const { games: assignedGames, loading, upsertGame } = useUserGamesContext();
+  const { games: assignedGames, initLoading, upsertGame } = useUserGamesContext();
 
   useEffect(() => {
     const fetchGames = async () => {
-      if (loading) return;
+      if (initLoading) return;
 
       if (!games || games.length === 0) {
         setLoadingGames(true);
@@ -41,7 +41,7 @@ export default function GameIdInput({ steamid }: { steamid: string }) {
     };
 
     void fetchGames();
-  }, [loading]);
+  }, [initLoading]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -64,7 +64,7 @@ export default function GameIdInput({ steamid }: { steamid: string }) {
 
   const handleSuggestionClick = async (appid: number) => {
     try {
-      const game = await fetchAndSaveAsBorrowed(appid, steamid);
+      const game = await fetchGameInfoAndMarkAsBorrowed(appid, steamid);
       if (game) {
         showToast(`Inserted borrowed game ${game.name}`, "success");
         setGames(prev => prev.filter(g => g.appid !== game.appid));

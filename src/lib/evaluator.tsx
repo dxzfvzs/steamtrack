@@ -3,9 +3,9 @@ import { AchievementData } from "@/types";
 const STALENESS = 60 * 60 * 24 * 30 * 2; // two months
 
 // Checks a given timestamp against staleness limit
-export const isStale = (last_updated: number,) => {
+export const isStale = (last_updated?: number,) => {
   const now = Math.floor(Date.now() / 1000);
-  return now - last_updated > STALENESS;
+  return now - (last_updated || 0) > STALENESS;
 }
 
 // Takes AchievementData and returns true if the game has any achievements at all

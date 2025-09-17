@@ -27,15 +27,15 @@ interface Props {
 }
 
 export default function UserStatsOverview({ user, selectedCard, setSelectedCard }: Props) {
-  const { games, loading, processed, userProgress } = useUserGamesContext();
+  const { games, initLoading, extrasLoading, processed, userProgress } = useUserGamesContext();
   const { steamid, personaname } = user;
 
   return (
     <>
-      {loading && processed && <ProgressBar processed={processed.progress} total={processed.total}/>}
+      {extrasLoading && processed && <ProgressBar processed={processed.progress} total={processed.total}/>}
 
       <div className="stat-summary-container">
-        <ProgressStatCard progress={userProgress} loading={loading}/>
+        <ProgressStatCard progress={userProgress} loading={initLoading}/>
 
         <ClickableStatCard
           cardType={Tabs.USER}
@@ -54,7 +54,7 @@ export default function UserStatsOverview({ user, selectedCard, setSelectedCard 
         <ClickableStatCard
           hint="With achievements: "
           cardType={Tabs.GAMES_WITH_ACHIEVEMENTS}
-          isLoading={loading}
+          isLoading={initLoading}
           cardUseState={{ selectedCard, setSelectedCard }}
           value={games.filter(hasAchievements).length}
         />
@@ -62,7 +62,7 @@ export default function UserStatsOverview({ user, selectedCard, setSelectedCard 
         <ClickableStatCard
           hint="Counts towards global"
           cardType={Tabs.COUNTS_TOWARD_GLOBAL}
-          isLoading={loading}
+          isLoading={initLoading}
           cardUseState={{ selectedCard, setSelectedCard }}
           value={games.filter(hasAtLeastOneAchieved).length}
         />
@@ -70,7 +70,7 @@ export default function UserStatsOverview({ user, selectedCard, setSelectedCard 
         <ClickableStatCard
           hint="No progress: "
           cardType={Tabs.NO_PROGRESS}
-          isLoading={loading}
+          isLoading={initLoading}
           cardUseState={{ selectedCard, setSelectedCard }}
           value={games.filter(noProgress).length}
         />
@@ -78,7 +78,7 @@ export default function UserStatsOverview({ user, selectedCard, setSelectedCard 
         <ClickableStatCard
           hint="In Progress: "
           cardType={Tabs.IN_PROGRESS}
-          isLoading={loading}
+          isLoading={initLoading}
           cardUseState={{ selectedCard, setSelectedCard }}
           value={games.filter(isInProgress).length}
         />
@@ -86,7 +86,7 @@ export default function UserStatsOverview({ user, selectedCard, setSelectedCard 
         <ClickableStatCard
           hint="100%"
           cardType={Tabs.COMPLETED_GAMES}
-          isLoading={loading}
+          isLoading={initLoading}
           cardUseState={{ selectedCard, setSelectedCard }}
           value={games.filter(isCompleted).length}
         />
@@ -94,7 +94,7 @@ export default function UserStatsOverview({ user, selectedCard, setSelectedCard 
         <ClickableStatCard
           hint="Achievements: "
           cardType={Tabs.ACHIEVEMENTS}
-          isLoading={loading}
+          isLoading={initLoading}
           cardUseState={{ selectedCard, setSelectedCard }}
           value={games.reduce((acc, data) => acc + data.achievementStats.achieved, 0)}
         />

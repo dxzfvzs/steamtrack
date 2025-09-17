@@ -8,8 +8,8 @@ export interface TableGameData {
   playtime2Week: number,
   playtimeForever: number,
   progress: number,
-  achievedAchievements: number | undefined,
-  totalAchievements: number | undefined,
+  achieved: number,
+  total: number,
 }
 
 export function castTableData(data: AchievementData[]): TableGameData[] {
@@ -19,9 +19,9 @@ export function castTableData(data: AchievementData[]): TableGameData[] {
       name: aData.game.name,
       playtime2Week: aData.game.playtime_2weeks,
       playtimeForever: aData.game.playtime_forever,
-      progress: aData.achievementStats.progress,
-      achievedAchievements: aData.achievementStats.fullyLoaded ? aData.achievementStats.achieved : undefined,
-      totalAchievements: aData.achievementStats.fullyLoaded ? aData.achievementStats.total : undefined,
+      progress: Math.round(aData.achievementStats.achieved / aData.achievementStats.total * 100) || 0,
+      achieved: aData.achievementStats.achieved,
+      total: aData.achievementStats.total,
     }
   })
 }

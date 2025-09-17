@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchUserAchievements } from "@/lib/db/achievements";
+import { fetchAllAchievementsOfGameWithUnlocks } from "@/lib/db/achievements";
 
 export async function GET(req: NextRequest) {
   const url = new URL(req.url);
@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const achievements = await fetchUserAchievements(appid, userId);
+    const achievements = await fetchAllAchievementsOfGameWithUnlocks(appid, userId);
     return NextResponse.json(achievements);
   } catch (err) {
     console.error(err);
