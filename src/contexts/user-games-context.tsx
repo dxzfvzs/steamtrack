@@ -6,6 +6,7 @@ import { AchievementData, CommonGameData, Game, PartialAchievement } from "@/typ
 import { getAllUserGames } from "@/lib/steam-api/get-all-user-games";
 import { fetchFullAchievementsOfGame } from "@/lib/steam-api/fetch-full-achievements-of-game";
 import { sleep } from "@/lib/sleep";
+import { calculateAverage, calculateGameAverage } from "@/lib/evaluator";
 
 interface UserGamesContextValue {
   games: AchievementData[];
@@ -108,7 +109,6 @@ export function UserGamesProvider({ userId, children }: { userId: string; childr
     void ensureDbUpToDate();
   }, [achieved]);
 
-
   // Update percentage once games change
   useEffect(() => {
     if (!games || games.length == 0) setUserProgress(0);
@@ -118,10 +118,10 @@ export function UserGamesProvider({ userId, children }: { userId: string; childr
     games.forEach((game) => {
       if (game.achievementStats.achieved > 0) {
         validGames++;
-        total += game.achievementStats.achieved > 0 ? game.achievementStats.achieved / game.achievementStats.total * 100 : 0;
+        total += calculateGameAverage(game.achievementStats.achieved, game.achievementStats.total);
       }
     });
-    setUserProgress(Number((validGames > 0 ? total / validGames : 0).toFixed(2)));
+    setUserProgress(Number((calculateAverage(validGames, total)).toFixed(2)));
   }, [games]);
 
 

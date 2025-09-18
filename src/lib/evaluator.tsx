@@ -1,4 +1,5 @@
 import { AchievementData } from "@/types";
+import { useEffect } from "react";
 
 const STALENESS = 60 * 60 * 24 * 30 * 2; // two months
 
@@ -41,4 +42,12 @@ export const isInProgress = (data: AchievementData): boolean => {
 // Approximates whether given string can possibly be in the steam id format
 export const isSteamId = (id: string) => {
   return id.length == 17 && /^[0-9]+$/.test(id);
+}
+
+export const calculateAverage = (validGames: number, total: number) => {
+  return validGames > 0 ? total / validGames : 0;
+}
+
+export const calculateGameAverage = (achieved: number, total: number) => {
+  return achieved > 0 ? achieved / total * 100 : 0;
 }

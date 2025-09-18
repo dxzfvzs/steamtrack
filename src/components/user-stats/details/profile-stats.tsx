@@ -2,6 +2,7 @@
 
 import "./detailed-stats.css";
 import { ExtraUserInfo } from "@/lib/steam-api/get-extra-user-info";
+import Recommendation from "@/components/recommendations/recommendation";
 
 export default function ProfileStats({ user }: { user: ExtraUserInfo }) {
   if (!user) {

@@ -1,0 +1,18 @@
+.next-game-suggestion-headline {
+  padding: 0.5em 2em;
+  font-weight: bold;
+  color: var(--neutral);
+  width: 100%;
+}
+
+.recommendation {
+  background: var(--subtle);
+  padding: 0.5em 2em;
+  flex-grow: 1;
+  opacity: 0.9;
+}
+
+.recommendation-box {
+  display: flex;
+  gap: 1em;
+}

@@ -8,6 +8,7 @@ import { UserGamesProvider } from "@/contexts/user-games-context";
 import ExtendedStats from "@/components/user-stats/details/extended-stats-caller";
 import GameIdInput from "@/components/input/game-id-input";
 import { ExtraUserInfo, getExtraUserInfo } from "@/lib/steam-api/get-extra-user-info";
+import Recommendation from "@/components/recommendations/recommendation";
 
 export default function Page() {
   const params = useParams<{ id: string }>();

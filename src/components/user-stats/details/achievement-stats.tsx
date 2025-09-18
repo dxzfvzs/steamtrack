@@ -4,10 +4,12 @@ import "./detailed-stats.css";
 import { AchievementData, AchievementUnlocks, Game } from "@/types";
 import { useEffect, useState } from "react";
 import { FullBoxLoading } from "@/components/loading/loading";
+import Recommendation from "@/components/recommendations/recommendation";
 
 export default function AchievementStats({ data, userid }: { data: AchievementData[], userid: string }) {
   return (
-    <div className="section section--stats round-border">
+    <div className="section section--stats round-border flex-gap flex-col">
+      <Recommendation/>
       <div className="achievement-stats">
         {data.map(({ game, achievementStats }) => (
           <AchievementContainer
@@ -51,6 +53,7 @@ function AchievementList({ game, userid }: { game: Game; userid: string }) {
   const [achievements, setAchievements] = useState<AchievementUnlocks[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
