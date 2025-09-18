@@ -135,3 +135,30 @@ th {
   color: var(--progress-good);
   font-weight: bold;
 }
+
+
+/* Making table suitable for small screens */
+.col-name,
+.col-progress,
+.col-achieved,
+.col-total,
+.col-playforever,
+.col-play2w,
+.col-appid {
+}
+
+@media (max-width: 1200px) { .col-appid { display: none; } }
+@media (max-width: 1000px) { .col-play2w { display: none; } }
+@media (max-width: 850px)  { .col-playforever { display: none; } }
+@media (max-width: 700px)  { .col-total { display: none; } }
+@media (max-width: 600px)  { .col-achieved { display: none; } }
+
+
+@media (max-width: 500px)  {
+  .interesting {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+  }
+}
+

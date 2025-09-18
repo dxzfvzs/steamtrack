@@ -4,6 +4,7 @@ import "../table.css";
 interface AchievementProgressCellProps {
   progress: number,
   achieved: number,
+  className?: string,
 }
 
 const getAchievementClassname = (achieved: number, progress: number) => {
@@ -13,9 +14,9 @@ const getAchievementClassname = (achieved: number, progress: number) => {
   return `${base} ${empty || progressGood}`;
 }
 
-export default function AchievementProgressCell({ progress, achieved }: AchievementProgressCellProps) {
+export default function AchievementProgressCell({ progress, achieved, className }: AchievementProgressCellProps) {
   return (
-    <td>
+    <td className={className}>
       <span className={getAchievementClassname(achieved, progress)}>
           {`${Math.round(progress)}%`}
       </span>

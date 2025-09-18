@@ -46,37 +46,29 @@ export default function GameTable({ data }: GameTableProps) {
 
       <thead className="table--header">
       <tr>
-        <th className="id-th">App ID</th>
-        <th onClick={() => handleSort("name")} className="sortable">Name</th>
-
-        <th onClick={() => handleSort("achieved")} className="sortable ach-th">Achieved</th>
-        <th onClick={() => handleSort("total")} className="sortable ach-th">Total</th>
-
-        <th onClick={() => handleSort("progress")} className="sortable ach-th">Average</th>
-
-        <th onClick={() => handleSort("playtime2Week")} className="sortable time-th">Playtime (2 Weeks)</th>
-        <th onClick={() => handleSort("playtimeForever")} className="sortable time-th">Playtime (Forever)</th>
+        <th className="id-th col-appid">App ID</th>
+        <th onClick={() => handleSort("name")} className="sortable col-name">Name</th>
+        <th onClick={() => handleSort("achieved")} className="sortable col-achieved">Achieved</th>
+        <th onClick={() => handleSort("total")} className="sortable col-total">Total</th>
+        <th onClick={() => handleSort("progress")} className="sortable col-progress">Completed</th>
+        <th onClick={() => handleSort("playtime2Week")} className="sortable col-play2w">Playtime (2 Weeks)</th>
+        <th onClick={() => handleSort("playtimeForever")} className="sortable col-playforever">Playtime (Forever)</th>
       </tr>
       </thead>
 
       <tbody className="table--body round-border">
       {tableData.map((entry, index) => (
         <tr className="body-tr" key={index}>
-
-          <AppIdCell appid={entry.appid}/>
-          <NameCell appid={entry.appid} name={entry.name}/>
-
-          <AchievementCell achievements={entry.achieved}/>
-          <AchievementCell achievements={entry.total}/>
-
-          <AchievementProgressCell progress={entry.progress} achieved={entry.achieved}/>
-
-          <PlaytimeCell time={entry.playtime2Week}/>
-          <PlaytimeCell time={entry.playtimeForever}/>
+          <AppIdCell className="col-appid " appid={entry.appid}/>
+          <NameCell className="col-name " appid={entry.appid} name={entry.name}/>
+          <AchievementCell className="col-achieved" achievements={entry.achieved}/>
+          <AchievementCell className="col-total" achievements={entry.total}/>
+          <AchievementProgressCell className="col-progress" progress={entry.progress} achieved={entry.achieved}/>
+          <PlaytimeCell className="col-play2w" time={entry.playtime2Week}/>
+          <PlaytimeCell className="col-playforever" time={entry.playtimeForever}/>
         </tr>
       ))}
       </tbody>
-
     </table>
   )
 }

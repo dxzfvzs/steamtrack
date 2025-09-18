@@ -2,12 +2,13 @@
 import "../table.css";
 
 interface AchievementCellProps {
-  achievements: number | undefined
+  achievements: number | undefined,
+  className?: string,
 }
 
-export default function AchievementCell({ achievements }: AchievementCellProps) {
+export default function AchievementCell({ achievements, className }: AchievementCellProps) {
   return (
-    <td>
+    <td className={className}>
       <span className={`boring center ${achievements == 0 ? "empty" : ""}`}>
         {achievements}
       </span>

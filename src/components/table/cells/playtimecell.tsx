@@ -2,7 +2,8 @@
 import "../table.css";
 
 interface PlaytimeCellProps {
-  time: number;
+  time: number,
+  className?: string,
 }
 
 const minutesToReadable = (minutes: number): string => {
@@ -15,9 +16,9 @@ const minutesToReadable = (minutes: number): string => {
   return `${hours} ${hours == 1 ? "hour" : "hours"} ${remainedMinutes} ${remainedMinutes == 1 ? "min" : "mins"}`;
 };
 
-export default function PlaytimeCell({ time }: PlaytimeCellProps) {
+export default function PlaytimeCell({ time, className }: PlaytimeCellProps) {
   return (
-    <td>
+    <td className={className}>
       <span className={`boring center ${time ? "" : "empty"}`}>
           {minutesToReadable(time)}
       </span>
