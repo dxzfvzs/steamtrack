@@ -32,9 +32,11 @@ export const getAllUserGames = async (id: string): Promise<Game[]> => {
     const dataOwned: SteamAPIResponseGetAllUserGames = await responseOwned.json();
     const dataBorrowed: SteamAPIResponseGetRecentUserGames = await responseRecent.json();
 
+    console.log("dataBorrowed", dataBorrowed);
+
     const ownedGames: Game[] = dataOwned.response.games
       .map((game: Game) => ({ ...game, borrowed: false })) || [];
-    const borrowedGames: Game[] = dataBorrowed.response.games
+    const borrowedGames: Game[] = !dataBorrowed.response.games ? [] : dataBorrowed.response.games
       .filter((game: Game) => !ownedGames.some(og => og.appid === game.appid))
       .map((game: Game) => ({ ...game, borrowed: true })) || [];
 
