@@ -7,7 +7,7 @@ interface Props {
   title: string;
 }
 
-export default function RecommendationBlock({games, title}: Props) {
+export default function RecommendationBlock({ games, title }: Props) {
 
   return (
     <div className="generic-stats">
@@ -19,7 +19,9 @@ export default function RecommendationBlock({games, title}: Props) {
             {games.map((item, index) => (
               <div key={index} className="recommendation round-border">
                 <span className="bold">{item.game.name}</span>
-                <span className="italic"> ({(item.impact * 100).toFixed(2)}% for {item.achievementsInImpact} achievement{item.achievementsInImpact > 1 ? "s" : ""})</span>
+                <span className="italic">   ({(item.impact * 100).toFixed(2)}% for {item.achievementsInImpact} achievement{item.achievementsInImpact > 1 ? "s " : " "}
+                  ({item.unlocked}/{item.total}))
+                </span>
               </div>
             ))}
           </div>

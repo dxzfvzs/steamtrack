@@ -10,7 +10,7 @@ import {
   hasNoAchievements,
   isCompleted,
   isInProgress,
-  noProgress
+  hasNoProgress
 } from "@/lib/evaluator";
 import { ExtraUserInfo } from "@/lib/steam-api/get-extra-user-info";
 import { useUserGamesContext } from "@/contexts/user-games-context";
@@ -48,7 +48,7 @@ export default function ExtendedStats({ selectedCard, user }: { selectedCard: Ta
             return <GameStats data={games.filter(isCompleted)}/>;
 
           case Tabs.NO_PROGRESS:
-            return <GameStats data={games.filter(noProgress)}/>;
+            return <GameStats data={games.filter(hasNoProgress)}/>;
 
           default:
             return null;

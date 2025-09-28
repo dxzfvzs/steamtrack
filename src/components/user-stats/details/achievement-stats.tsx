@@ -53,7 +53,6 @@ function AchievementList({ game, userid }: { game: Game; userid: string }) {
   const [achievements, setAchievements] = useState<AchievementUnlocks[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     let isMounted = true;

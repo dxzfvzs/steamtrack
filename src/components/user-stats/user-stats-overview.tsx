@@ -3,7 +3,7 @@
 import "./user-stats.css";
 import ClickableStatCard from "@/components/user-stats/statcards/clickableStatCard";
 import ProgressStatCard from "@/components/user-stats/statcards/progressStatCard";
-import { hasAchievements, hasAtLeastOneAchieved, isCompleted, isInProgress, noProgress } from "@/lib/evaluator";
+import { hasAchievements, hasAtLeastOneAchieved, isCompleted, isInProgress, hasNoProgress } from "@/lib/evaluator";
 import { ExtraUserInfo } from "@/lib/steam-api/get-extra-user-info";
 import { ProgressBar } from "@/components/loading/loading";
 import { useUserGamesContext } from "@/contexts/user-games-context";
@@ -72,7 +72,7 @@ export default function UserStatsOverview({ user, selectedCard, setSelectedCard 
           cardType={Tabs.NO_PROGRESS}
           isLoading={initLoading}
           cardUseState={{ selectedCard, setSelectedCard }}
-          value={games.filter(noProgress).length}
+          value={games.filter(hasNoProgress).length}
         />
 
         <ClickableStatCard

@@ -1,5 +1,4 @@
 import { AchievementData } from "@/types";
-import { useEffect } from "react";
 
 const STALENESS = 60 * 60 * 24 * 30 * 2; // two months
 
@@ -25,7 +24,7 @@ export const hasAtLeastOneAchieved = (data: AchievementData): boolean => {
 };
 
 // Takes AchievementData and returns true if the game has achievements but user gained 0 of them
-export const noProgress = (data: AchievementData): boolean => {
+export const hasNoProgress = (data: AchievementData): boolean => {
   return hasAchievements(data) && data.achievementStats.achieved == 0;
 };
 
