@@ -9,7 +9,7 @@ interface ClickableSuggestionProps {
 export default function ClickableSuggestion({ label, id, onSelect }: ClickableSuggestionProps) {
   return (
     <div
-      className="clickable suggestion round-border"
+      className="suggestion clickable round-border"
       onClick={() => onSelect(id)}
     >
       <span className="bold">{label}</span>

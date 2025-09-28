@@ -102,3 +102,7 @@ main {
 .disabled:hover {
   cursor: not-allowed;
 }
+
+.clickable:hover {
+  cursor: pointer;
+}
