@@ -31,8 +31,16 @@ export default function RecommendationBlock({ games, title }: Props) {
                 <div className="recommendation-name">
                   <span>{item.game.name}</span>
                 </div>
-                <div className="recommendation-percent round-border">{item.impact >= 0 ? "+" : ""}<span
-                  className="bold">{(item.impact * 100).toFixed(2)}% </span>for 1
+                <div className="flex flex-gap">
+                  <div className="recommendation-percent recommendation-percent-current round-border">
+                    {(item.unlocked / item.total).toFixed(2)}%
+                  </div>
+                  <div className="recommendation-percent round-border">
+                    <span className="bold">{(item.impact.single * 100).toFixed(2)}% </span>for 1
+                  </div>
+                  <div className="recommendation-percent round-border">
+                    <span className="bold">{(item.impact.allRemaining * 100).toFixed(2)}% </span>for {item.achievementsInImpact.allRemaining}
+                  </div>
                 </div>
               </div>
             </div>

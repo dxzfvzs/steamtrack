@@ -50,4 +50,12 @@
   background: var(--accent);
   padding: 0.4em 0.5em;
   width: fit-content;
+  flex-grow: 1;
+  text-align: center;
+}
+
+.recommendation-percent-current {
+  background: var(--primary);
+  color: var(--subtle);
+  font-weight: bold;
 }

@@ -7,16 +7,26 @@ import { useEffect, useState } from "react";
 import RecommendationBlock from "@/components/recommendations/recommendation-block";
 import { hasNoProgress, isInProgress } from "@/lib/evaluator";
 
-const limit = 200;
+const limit = 10;
 const easyThreshold = 70;
 const superEasyThreshold = 85;
 
 export type GameImpact = {
   game: Game;
-  impact: number;
-  total: number;
-  unlocked: number;
-  achievementsInImpact: number;
+  total: number;             // total achievements in the game
+  unlocked: number;          // already unlocked achievements
+  impact: {
+    single: number;          // impact of 1 achievement
+    allRemaining: number;    // impact of all remaining achievements
+    easy?: number;           // impact of achievements <= easyThreshold
+    superEasy?: number;      // impact of achievements <= superEasyThreshold
+  };
+  achievementsInImpact: {
+    single: number;
+    allRemaining: number;
+    easy?: number;
+    superEasy?: number;
+  };
 };
 
 export default function Recommendation() {
@@ -27,50 +37,77 @@ export default function Recommendation() {
 
   const [simple, setSimple] = useState<GameImpact[]>([]);
   const [simpleUnstarted, setSimpleUnstarted] = useState<GameImpact[]>([]);
-  const [complex, setComplex] = useState<GameImpact[]>([]);
-  const [complexUnstarted, setComplexUnstarted] = useState<GameImpact[]>([]);
-  const [complexUnstartedSuperEasy, setComplexUnstartedSuperEasy] = useState<GameImpact[]>([]);
 
   useEffect(() => {
     setInProgress(games.filter(g => isInProgress(g)));
     setNoProgress(games.filter(g => hasNoProgress(g)));
   }, [games, userProgress]);
 
-  // single achievement difference (relative to global avg)
+  // for started games
   useEffect(() => {
-    const impacts: GameImpact[] = inProgress
-      .map(g => ({
-        game: g.game, achievementsInImpact: 1, total: g.achievementStats.total, unlocked: g.achievementStats.achieved,
-        impact: (1 / (g.achievementStats.total * inProgress.length))
-      }))
-      .sort((a, b) => b.impact - a.impact);
+    const impacts: GameImpact[] = inProgress.map(g => {
+      const total = g.achievementStats.total;
+      const unlocked = g.achievementStats.achieved;
+      const remaining = total - unlocked;
+
+      return {
+        game: g.game,
+        total,
+        unlocked,
+        impact: {
+          single: ((userProgress / 100) * inProgress.length + (1 / total)) / inProgress.length - (userProgress / 100),
+          allRemaining: (((userProgress / 100) * inProgress.length + remaining / total) / inProgress.length) - (userProgress / 100),
+          easy: 0,
+          superEasy: 0,
+        },
+        achievementsInImpact: {
+          single: 1,
+          allRemaining: remaining,
+          easy: 0,
+          superEasy: 0,
+        },
+      };
+    })
 
     setSimple(impacts);
   }, [inProgress]);
 
-  // single achievement difference in unstarted games (relative to global avg)
+  // for unstarted games
   useEffect(() => {
-    const impacts: GameImpact[] = noProgress
-      .map(g => ({
-        game: g.game, achievementsInImpact: 1, total: g.achievementStats.total, unlocked: g.achievementStats.achieved,
-        impact: ((userProgress / 100) * inProgress.length + (1 / g.achievementStats.total)) / (inProgress.length + 1) - (userProgress / 100),
-      }))
-      .sort((a, b) => b.impact - a.impact);
+    const impacts: GameImpact[] = noProgress.map(g => {
+      const total = g.achievementStats.total;
+      const unlocked = 0;
+
+      return {
+        game: g.game,
+        total,
+        unlocked,
+        impact: {
+          single: ((userProgress / 100) * inProgress.length + (1 / g.achievementStats.total)) / (inProgress.length + 1) - (userProgress / 100),
+          allRemaining: (( (userProgress / 100) * inProgress.length + 1 ) / (inProgress.length + 1)) - (userProgress / 100),
+          easy: 0,
+          superEasy: 0,
+        },
+        achievementsInImpact: {
+          single: 1,
+          allRemaining: total,
+          easy: 0,
+          superEasy: 0,
+        },
+      };
+    })
 
     setSimpleUnstarted(impacts);
-  }, [noProgress]);
-
-  // biggest difference for x of the easiest achievements of already in-progress game
-  useEffect(() => {
-  }, [inProgress]);
-
+  }, [noProgress, inProgress]);
 
   return (
     <>
       <RecommendationBlock title={"Next most impactful single achievement"}
-                           games={simple.slice(0, limit)}/>
+                           games={simple.sort((a, b) => b.impact.single - a.impact.single).slice(0, limit)}/>
+      <RecommendationBlock title={"Next most impactful fully completed game"}
+                           games={simple.sort((a, b) => b.impact.allRemaining - a.impact.allRemaining).slice(0, limit)}/>
       <RecommendationBlock title={"Next most positively impactful single achievement of unstarted games"}
-                           games={simpleUnstarted.slice(0, limit)}/>
+                           games={simpleUnstarted.sort((a, b) => b.impact.single - a.impact.single).slice(0, limit)}/>
     </>
   );
 }
