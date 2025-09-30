@@ -33,7 +33,7 @@ export default function RecommendationBlock({ games, title }: Props) {
                 </div>
                 <div className="flex flex-gap">
                   <div className="recommendation-percent recommendation-percent-current round-border">
-                    {(item.unlocked / item.total).toFixed(2)}%
+                    {((item.unlocked / item.total) * 100).toFixed(2)}%
                   </div>
                   <div className="recommendation-percent round-border">
                     <span className="bold">{(item.impact.single * 100).toFixed(2)}% </span>for 1
