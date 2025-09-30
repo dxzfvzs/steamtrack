@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import RecommendationBlock from "@/components/recommendations/recommendation-block";
 import { hasNoProgress, isInProgress } from "@/lib/evaluator";
 
-const limit = 5;
+const limit = 200;
 const easyThreshold = 70;
 const superEasyThreshold = 85;
 
@@ -48,7 +48,7 @@ export default function Recommendation() {
     setSimple(impacts);
   }, [inProgress]);
 
-  // single ach ievement difference in unstarted games (relative to global avg)
+  // single achievement difference in unstarted games (relative to global avg)
   useEffect(() => {
     const impacts: GameImpact[] = noProgress
       .map(g => ({
