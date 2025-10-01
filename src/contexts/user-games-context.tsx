@@ -121,7 +121,7 @@ export function UserGamesProvider({ userId, children }: { userId: string; childr
         total += calculateGameAverage(game.achievementStats.achieved, game.achievementStats.total);
       }
     });
-    setUserProgress(Number((calculateAverage(validGames, total)).toFixed(2)));
+    setUserProgress(calculateAverage(validGames, total));
   }, [games]);
 
 

@@ -7,7 +7,7 @@ export default function ProgressStatCard({ progress, loading }: { progress: numb
   return (
     <div className={`statbox statbox-static progress-${progressTier}`}>
       <span className="stat-summary--main-text">
-        {loading ? <Loading/> : <span className="stat-summary--main-text">{progress}%</span>}
+        {loading ? <Loading/> : <span className="stat-summary--main-text">{progress.toFixed(2)}%</span>}
       </span>
     </div>
   );
