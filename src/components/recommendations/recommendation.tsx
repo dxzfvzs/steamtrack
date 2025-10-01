@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import RecommendationBlock from "@/components/recommendations/recommendation-block";
 import { hasNoProgress, isCompleted, isInProgress } from "@/lib/evaluator";
 
-const limit = 5;
+const limit = 500;
 const easyThreshold = 70;
 const superEasyThreshold = 85;
 
@@ -18,14 +18,14 @@ export type GameImpact = {
   impact: {
     single: number;          // impact of 1 achievement
     allRemaining: number;    // impact of all remaining achievements
-    easy?: number;           // impact of achievements <= easyThreshold
-    superEasy?: number;      // impact of achievements <= superEasyThreshold
+    easy: number;           // impact of achievements <= easyThreshold
+    superEasy: number;      // impact of achievements <= superEasyThreshold
   };
   achievementsInImpact: {
     single: number;
     allRemaining: number;
-    easy?: number;
-    superEasy?: number;
+    easy: number;
+    superEasy: number;
   };
 };
 

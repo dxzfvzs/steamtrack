@@ -1,13 +1,32 @@
 .next-game-suggestion-headline {
-  padding: 0.5em 2em;
   font-weight: bold;
-  color: var(--neutral);
   width: 100%;
+  color: var(--subtle);
+  padding: 0.5em 0.2em;
+  margin: 0 0 0.5em 0;
+  position: sticky;
+  top: 10px;
+  z-index: 10;
+  text-align: center;
+  backdrop-filter: blur(15px);
+
+  background: linear-gradient(to right, var(--primary), var(--secondary), var(--primary));
+  font-size: 1.1em;
+  box-shadow: var(--primary) 0 0 12px 10px;
 }
 
 .recommendation {
-  background: var(--subtle);
-  width: 320px;
+  background: var(--secondary);
+  width: 310px;
+  border-radius: var(--border-radius);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  will-change: transform, box-shadow;
+}
+
+.recommendation:hover {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.2);
 }
 
 .recommendation-section {
@@ -15,6 +34,8 @@
   display: flex;
   gap: 0.5em;
   flex-direction: column;
+  background: var(--primary);
+  padding: 1em;
 }
 
 .recommendation-image {
@@ -25,7 +46,7 @@
 .recommendation-box {
   width: 100%;
   display: flex;
-  gap: 0.5em;
+  gap: 0.8em;
   flex-wrap: wrap;
 }
 
@@ -46,16 +67,27 @@
 }
 
 .recommendation-percent {
-  font-style: italic;
-  background: var(--accent);
-  padding: 0.4em 0.5em;
+  background: var(--secondary-highlight);
+  padding: 0.4em 0.7em;
   width: fit-content;
   flex-grow: 1;
-  text-align: center;
+  color: var(--subtle);
+  backdrop-filter: blur(5px);
 }
 
 .recommendation-percent-current {
   background: var(--primary);
   color: var(--subtle);
-  font-weight: bold;
+}
+
+.recommendation-percent-single {
+  background: var(--secondary);
+}
+
+.recommendation-percent-good {
+  background: var(--progress-good);
+}
+
+.recommendation-percent-bad {
+  background: var(--progress-bad);
 }

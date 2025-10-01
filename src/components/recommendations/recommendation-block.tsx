@@ -14,7 +14,7 @@ export default function RecommendationBlock({ games, title }: Props) {
   return (
     <div className="generic-stats">
       <div className="round-border recommendation-section">
-        <div className="next-game-suggestion-headline round-border interesting">{title}</div>
+        <div className="next-game-suggestion-headline ">{title}</div>
 
         <div className="recommendation-box">
           {games.map((item, index) => (
@@ -28,18 +28,21 @@ export default function RecommendationBlock({ games, title }: Props) {
                 fallbackSrc="fallback.jpg"
               />
               <div className="recommendation-stats">
-                <div className="recommendation-name">
-                  <span>{item.game.name}</span>
-                </div>
                 <div className="flex flex-gap">
                   <div className="recommendation-percent recommendation-percent-current round-border">
-                    {((item.unlocked / item.total) * 100).toFixed(2)}%
+                    Progress: <span className="bold">{item.unlocked}/{item.total}</span>
+                  </div>
+                  <div className="recommendation-percent recommendation-percent-good round-border">
+                    Next: <span className="bold">{(item.impact.single * 100).toFixed(2)}% </span>
+                  </div>
+                  <div className="recommendation-percent round-border ">
+                    Super easy: <span className="bold">{(item.impact.superEasy * 100).toFixed(2)}%</span>
                   </div>
                   <div className="recommendation-percent round-border">
-                    <span className="bold">{(item.impact.single * 100).toFixed(2)}% </span>for 1
+                    Easy: <span className="bold">{(item.impact.easy * 100).toFixed(2)}%</span>
                   </div>
                   <div className="recommendation-percent round-border">
-                    <span className="bold">{(item.impact.allRemaining * 100).toFixed(2)}% </span>for {item.achievementsInImpact.allRemaining}
+                   Full complete: <span className="bold">{(item.impact.allRemaining * 100).toFixed(2)}% </span>
                   </div>
                 </div>
               </div>
