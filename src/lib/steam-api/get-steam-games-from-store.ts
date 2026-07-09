@@ -32,7 +32,7 @@ export const getSteamGamesFromStore = async (lastFetchedId?: number) => {
 
       const data: SteamAPIResponseGetAllGamesOnSteamFiltered = await response.json();
       if (!data || !data.response || !data.response.apps) {
-        console.error("response came back empty!! gotta eep.")
+        console.error("Steam store response came back empty, retrying...")
         await new Promise(r => setTimeout(r, 10000));
         continue;
       }

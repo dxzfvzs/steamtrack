@@ -100,6 +100,6 @@ export const fetchFullAchievementsOfGame = async (
     updateGameAchievements(achievementUnlocks, appid);
     updateUserAchievements(achievementUnlocks, appid, userid);
   } catch (e) {
-    console.log(`error with appid ${appid}, ${e}`)
+    console.error(`Failed to process appid ${appid}`, e)
   }
 }

@@ -37,8 +37,6 @@ export default function UserIdInput() {
     const loadUsersFromDb = async () => {
       const res = await fetch("/api/users");
       const data: User[] = await res.json();
-      console.log(data)
-      console.log(res)
       if (Array.isArray(data)) {
         setUsers(data);
       } else {
