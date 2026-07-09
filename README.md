@@ -5,8 +5,8 @@ profile, excluding non-valuable achievements.
 
 ## Requirements
 
-- [Node.js](https://nodejs.org/) (>= v16.x.x)
-- [npm](https://www.npmjs.com/) (>= v8.x.x)
+- [Node.js](https://nodejs.org/) (>= v18.18.x)
+- [pnpm](https://pnpm.io/) (>= v8.x.x)
 
 ## Installation
 
@@ -18,30 +18,38 @@ profile, excluding non-valuable achievements.
 
 2. Install dependencies:
    ```bash
-   npm install
+   pnpm install
    ```
 
 3. Set up your Steam API key:
     - Go to the [Steam API key page](https://steamcommunity.com/dev/apikey) to generate your API key.
     - Create a `.env` file in the root of your project, and add your Steam API key:
       ```env
-      STEAM_API_KEY=your_steam_api_key_here
+      STEAM_KEY=your_steam_api_key_here
+      ```
+    - Optionally, tune these (see `.env.example` for defaults):
+      ```env
+      NEXT_PUBLIC_BATCH_API_CALLS_LIMIT=-1
+      NEXT_PUBLIC_STEAM_STORE_FETCH_COUNT=10000
+      NEXT_PUBLIC_ACHIEVEMENTS_BUNDLE_FETCH_LIMIT=200
       ```
 
 ## Running the Project
 
 1. Start the development server:
    ```bash
-   npm run dev
+   pnpm dev
    ```
 
 2. Open your browser and visit [http://localhost:3000](http://localhost:3000) to start using the app.
 
 ## Available Scripts
 
-- `npm run dev`: Starts the development server.
-- `npm run build`: Builds the application for production.
-- `npm run start`: Starts the production server.
+- `pnpm dev`: Starts the development server.
+- `pnpm build`: Builds the application for production.
+- `pnpm start`: Starts the production server.
+- `pnpm build-and-start`: Builds and then starts the production server.
+- `pnpm lint`: Runs the linter.
 
 ## Screenshots
 
